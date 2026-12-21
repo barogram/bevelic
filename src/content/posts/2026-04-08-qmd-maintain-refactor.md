@@ -12,6 +12,8 @@ recordedOn: "2026-04-08"
 retrospective: false
 ---
 
+> 维护说明（2026-12-10）：本文保留 2026-04-08 的脚本设计与当时实测记录，不代表当前部署状态。本次定向核对两台 Mac 的 QMD 候选脚本目录、用户 Cron 和相关 LaunchAgent，未发现现役 `qmd-maintain.sh` 或 QMD 告警任务；未运行维护、重建索引或发送测试通知。下文的通知部分已更新为 Server酱 Max 接入建议。
+
 ## 背景
 
 QMD（Question Memory Database）是我在 OpenClaw 体系中的本地知识库检索引擎，跑在 Mac mini 上，每天通过 cron 定时触发 `qmd-maintain.sh` 做健康检查和维护。
@@ -105,7 +107,9 @@ fi
 
 ### 连续失败追踪与 L0 告警
 
-引入了 `CONSECUTIVE_FAILURES` 计数器，写入状态文件。连续失败超过阈值才发 Telegram 告警，避免一次失败就骚扰：
+当时的版本引入了 `CONSECUTIVE_FAILURES` 计数器，写入状态文件，并以连续失败阈值过滤 Telegram 告警。这是历史实现记录；原接收目标不再作为可复制配置。
+
+历史版本的计数持久化片段保留如下：
 
 ```zsh
 read_consecutive_failures() {
@@ -121,13 +125,24 @@ write_status() {
     echo "status=$1" >> "$STATUS_FILE"
     [[ -n "$2" ]] && echo "reason=$2" >> "$STATUS_FILE"
 }
+```
 
-alert_l0() {
-    (( CONSECUTIVE_FAILURES < CONSECUTIVE_ALERT_THRESHOLD )) && return 0
-    message --action send --channel telegram --target 1713280280 \
-        --message "⚠️ QMD 维护连续失败 ${CONSECUTIVE_FAILURES} 次"
+当前若重新部署此维护任务，连续失败计数与阈值仍由维护脚本保存，通知出口使用 Server酱 Max。下面是失败达到阈值后构造的 JSON 示例，计数由程序填入；它是接口说明，不是已安装的发送器：
+
+```json
+{
+  "title": "⚠️ QMD｜索引维护连续失败",
+  "short": "维护连续失败 3 次，请检查本机维护日志",
+  "desp": "QMD 索引维护连续失败 **3 次**。\n\n请在对应 Mac 检查维护日志和索引完整性，再决定是否修复；不要反复全量重建。",
+  "tags": ["QMD", "索引维护", "故障"]
 }
 ```
+
+发送端从受限运行环境读取 `SERVERCHAN_SENDKEY` 与 `SERVERCHAN_SENDURL`，离线核对 `scx-<数字 UID>-<24 位 base62>` 和专属 HTTPS 主机，规范化到 `https://<uid>.max.ft07.com/v1/send`。只用 JSON POST 与 `Authorization: Bearer <SendKey>`，禁止把 Key 放进 URL、正文、命令参数或日志；拒绝额外端口、路径、查询串、片段和重定向。标题图标用 Unicode，分类用 `tags`，不虚构顶层 `icon` 或 `group`。
+
+发送器应设置超时，且仅在 HTTP 200、`pushid` 与 `message_id` 为相同十进制字符串时记录「服务端已受理」。受理不代表 Max App 已收件。429 等待 `Retry-After` 指定窗口，响应丢失按「受理未知」处理，不盲目重投；持久化失败计数、同一故障去重和恢复通知仍是维护脚本的责任。摘要与正文不附原始日志、数据库路径或私人资料。
+
+接口以[Server酱 Max 官方发送规范](https://doc.max.ft07.com/api/send.md)和[鉴权规范](https://doc.max.ft07.com/api.md)为准。部署后先用模拟请求验收，再等真实维护事件验证收件，不用人为破坏索引制造告警。
 
 ### Ghost Doc 阈值调整
 
