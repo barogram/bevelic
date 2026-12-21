@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VCC 虚拟信用卡业务入门</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --surface: #ffffff;
+    --surface-soft: #f3f1ea;
+    --border: #e5e2d9;
+    --border-strong: #d4d0c5;
+    --ink: #1f1f1d;
+    --ink-2: #4a4a45;
+    --ink-3: #787770;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --teal: #0f766e;
+    --teal-soft: #eefaf8;
+    --amber: #a16207;
+    --amber-soft: #fdf8eb;
+    --rose: #be123c;
+    --rose-soft: #fdf2f4;
+    --code-bg: #f1efe8;
+    --sidebar-w: 248px;
+    --font-size: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #16171a;
+    --surface: #1e2024;
+    --surface-soft: #262930;
+    --border: #2e323b;
+    --border-strong: #3d424e;
+    --ink: #e8e9ec;
+    --ink-2: #b9bcc6;
+    --ink-3: #8a8f9d;
+    --accent: #60a5fa;
+    --accent-soft: #1d2940;
+    --teal: #2dd4bf;
+    --teal-soft: #172d2c;
+    --amber: #fbbf24;
+    --amber-soft: #2d2617;
+    --rose: #fb7185;
+    --rose-soft: #311a20;
+    --code-bg: #272a32;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: var(--font-size);
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 24px 18px 18px; overflow-y: auto; z-index: 30;
+    display: flex; flex-direction: column; transition: transform .22s ease;
+  }
+  body.sidebar-collapsed .sidebar { transform: translateX(-100%); }
+  body.sidebar-collapsed .reader { margin-left: 0; }
+
+  .book-mark {
+    padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .book-mark-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: .01em; }
+  .book-mark-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+  .toc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .toc a {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 7px 10px; border-radius: 6px; text-decoration: none;
+    color: var(--ink-2); font-size: 13.5px; line-height: 1.45; transition: background .15s, color .15s;
+  }
+  .toc a:hover { background: var(--surface-soft); color: var(--ink); }
+  .toc a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .toc-num { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; width: 22px; }
+  .toc a.active .toc-num { color: var(--accent); }
+  .toc-sub { list-style: none; margin: 2px 0 6px 28px; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+  .toc-sub a { font-size: 12.5px; padding: 4px 8px; color: var(--ink-3); }
+
+  .tools {
+    margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink-2);
+    border-radius: 6px; padding: 5px 9px; font-size: 12.5px; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+  /* Floating sidebar toggle */
+  .toggle-rail {
+    position: fixed; top: 16px; left: 16px; z-index: 25;
+    display: none;
+  }
+  body.sidebar-collapsed .toggle-rail { display: block; }
+
+  /* Main Reader */
+  .reader {
+    margin-left: var(--sidebar-w); flex: 1; min-width: 0;
+    transition: margin-left .22s ease;
+  }
+  .page {
+    max-width: 880px; margin: 0 auto; padding: 48px 44px 96px;
+  }
+
+  /* Book Title Header */
+  .book-header {
+    padding-bottom: 28px; margin-bottom: 40px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  }
+  .book-header h1 {
+    margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25;
+  }
+  .book-lead { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); max-width: 640px; }
+
+  /* Chapters */
+  section.chapter { margin-bottom: 64px; }
+  .chapter-label {
+    font-size: 12.5px; color: var(--ink-3); letter-spacing: .08em; margin-bottom: 4px;
+  }
+  h2 {
+    margin: 0 0 20px; font-size: 23px; font-weight: 700; line-height: 1.35;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    margin: 34px 0 12px; font-size: 17.5px; font-weight: 700; line-height: 1.4; color: var(--ink);
+  }
+  p { margin: 0 0 14px; color: var(--ink-2); }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; color: var(--ink-2); }
+  li { margin-bottom: 6px; }
+  strong { color: var(--ink); font-weight: 600; }
+  code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+    font-size: 0.88em; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  /* Notes (Book margin-note style) */
+  .note {
+    margin: 18px 0; padding: 14px 18px; border-radius: 6px;
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    font-size: 0.94em;
+  }
+  .note.warn { border-left-color: var(--rose); background: var(--rose-soft); }
+  .note.tip { border-left-color: var(--teal); background: var(--teal-soft); }
+  .note-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; font-size: 0.95em; }
+  .note p:last-child, .note ul:last-child { margin-bottom: 0; }
+
+  /* Formula block */
+  .formula {
+    margin: 16px 0; padding: 14px 18px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px; line-height: 1.9; color: var(--ink);
+  }
+  .formula span { color: var(--ink-3); font-family: inherit; }
+
+  /* Definition cards (clean, restrained) */
+  .def-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0 20px;
+  }
+  .def-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .def-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .def-term { font-weight: 700; font-size: 14.5px; color: var(--ink); margin-bottom: 4px; }
+  .def-item p { font-size: 13.8px; line-height: 1.65; margin: 0; }
+
+  /* Figures & SVG Diagrams */
+  figure.fig {
+    margin: 22px 0 26px; padding: 18px 16px 14px;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+    position: relative;
+  }
+  .svg-wrap {
+    width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  figure.fig svg {
+    display: block; margin: 0 auto; width: 100%; height: auto; cursor: zoom-in;
+  }
+  figure.fig figcaption {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid #eeece6;
+    font-size: 12.5px; color: #6b6a63; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .zoom-hint { font-size: 11.5px; color: #94938b; flex-shrink: 0; }
+  .hint-mobile { display: none; }
+
+  /* Tabs */
+  .tabs { margin: 18px 0 24px; }
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 8px 14px; border: none; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--ink-3); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; margin-bottom: -1px; transition: color .15s, border-color .15s;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.8px; line-height: 1.6; }
+  th {
+    background: var(--surface-soft); text-align: left; padding: 9px 13px;
+    font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  th.col-term { width: 175px; }
+  td {
+    padding: 9px 13px; border-bottom: 1px solid var(--border); color: var(--ink-2); vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Collapsible details */
+  details {
+    margin: 14px 0 18px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); padding: 11px 16px;
+  }
+  summary {
+    cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--ink);
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 28px; -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "展开"; font-size: 12.5px; color: var(--accent); font-weight: 500; flex-shrink: 0; }
+  details[open] summary::after { content: "收起"; }
+  details[open] summary { margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+
+  /* Chapter footer pagination */
+  .ch-nav {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .ch-nav a { color: var(--accent); text-decoration: none; padding: 6px 0; }
+  .ch-nav a:hover { text-decoration: underline; }
+
+  /* Search */
+  .search-box {
+    width: 100%; padding: 10px 13px; margin-bottom: 12px;
+    border: 1px solid var(--border); border-radius: 7px;
+    background: var(--surface); color: var(--ink); font-size: 15px; outline: none;
+    -webkit-appearance: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  /* Quiz */
+  .quiz-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 15px 18px; margin-bottom: 12px;
+  }
+  .quiz-q { font-weight: 600; font-size: 14.5px; color: var(--ink); margin-bottom: 10px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    text-align: left; padding: 10px 13px; min-height: 42px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--bg); color: var(--ink-2); font-size: 13.8px; line-height: 1.5; cursor: pointer;
+    transition: border-color .15s, background .15s;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .quiz-opt:hover { border-color: var(--accent); }
+  .quiz-opt.correct { background: var(--teal-soft); border-color: var(--teal); color: var(--ink); font-weight: 600; }
+  .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: var(--ink); }
+  .quiz-exp {
+    display: none; margin-top: 10px; padding: 9px 12px; border-radius: 6px;
+    background: var(--surface-soft); font-size: 13.3px; color: var(--ink-2);
+  }
+
+  /* Lightbox for diagrams */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(15, 17, 21, 0.85);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; z-index: 100; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-inner {
+    background: #ffffff; border-radius: 10px; padding: 16px;
+    width: min(1240px, 96vw); max-height: 92dvh;
+    display: flex; flex-direction: column; cursor: default;
+    box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  }
+  .lightbox-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb;
+    font-size: 13px; color: #334155; flex-shrink: 0;
+  }
+  .lightbox-actions { display: flex; align-items: center; gap: 6px; }
+  .lightbox-actions .icon-btn { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; }
+  .lightbox-canvas {
+    flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+  }
+  .lightbox-canvas svg { width: 100%; min-width: 720px; height: auto; display: block; margin: 0 auto; transition: width .15s ease; }
+
+  /* Reading progress hairline */
+  .read-line {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: var(--accent); z-index: 50; transition: width .1s linear;
+  }
+
+  /* Mobile Drawer Backdrop */
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(15, 17, 21, 0.45);
+    z-index: 29; display: none;
+  }
+  .drawer-mask.open { display: block; }
+  body.drawer-open { overflow: hidden; }
+
+  /* Mobile */
+  .mobile-top { display: none; }
+  @media (max-width: 920px) {
+    body { overflow-x: clip; }
+    .sidebar {
+      width: min(82vw, 300px);
+      transform: translateX(-100%);
+      padding-top: calc(18px + env(safe-area-inset-top));
+      padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.22); }
+    .reader { margin-left: 0; }
+    .page {
+      padding: calc(64px + env(safe-area-inset-top)) 16px calc(56px + env(safe-area-inset-bottom));
+    }
+    .book-header { padding-bottom: 20px; margin-bottom: 28px; }
+    .book-header h1 { font-size: 24px; }
+    .book-lead { font-size: 14.5px; }
+    section.chapter { margin-bottom: 44px; }
+    h2 { font-size: 20px; margin-bottom: 16px; }
+    h3 { font-size: 16.5px; margin: 26px 0 10px; }
+    .def-grid, .def-grid-3 { grid-template-columns: 1fr; gap: 10px; }
+    .formula {
+      font-size: 12.5px; padding: 12px 14px; line-height: 1.75;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .toc a { padding: 10px 10px; font-size: 14.5px; }
+    .toc-sub a { padding: 7px 8px; font-size: 13.5px; }
+    .mobile-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: fixed; top: 0; left: 0; right: 0;
+      min-height: calc(50px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 14px 0;
+      background: var(--surface); border-bottom: 1px solid var(--border); z-index: 28;
+    }
+    .mobile-top-title {
+      font-size: 14.5px; font-weight: 600; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toggle-rail { display: none !important; }
+    .tab-bar {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; gap: 2px;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; white-space: nowrap; padding: 10px 12px; font-size: 13.5px; }
+    figure.fig { padding: 12px 10px 10px; margin: 16px 0 20px; }
+    figure.fig svg { min-width: 660px; }
+    figure.fig figcaption { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 12px; }
+    .hint-desktop { display: none; }
+    .hint-mobile { display: inline; }
+    th.col-term { width: auto; min-width: 96px; }
+    table { font-size: 13px; }
+    th, td { padding: 8px 10px; }
+    .lightbox { padding: 10px; }
+    .lightbox-inner { width: 100%; max-height: 94dvh; padding: 12px; }
+    .lightbox-canvas svg { min-width: 780px; }
+    .ch-nav { flex-direction: column; gap: 6px; }
+    .ch-nav a:last-child { align-self: flex-end; }
+  }
+  @media print {
+    .sidebar, .mobile-top, .drawer-mask, .toggle-rail, .tab-bar, .ch-nav, .read-line, .zoom-hint, .search-box { display: none !important; }
+    .reader { margin-left: 0; }
+    .page { padding: 0; max-width: none; }
+    .tab-panel { display: block !important; margin-bottom: 16px; }
+    figure.fig { break-inside: avoid; }
+    figure.fig svg { min-width: 0 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="read-line" id="readLine"></div>
+
+<div class="mobile-top">
+  <button class="icon-btn" onclick="openDrawer()">目录</button>
+  <span class="mobile-top-title">VCC 虚拟信用卡业务入门</span>
+  <button class="icon-btn" id="mobileThemeBtn" onclick="toggleTheme()">深色</button>
+</div>
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+
+<div class="toggle-rail">
+  <button class="icon-btn" onclick="toggleSidebar()" title="展开目录">展开目录</button>
+</div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="book-mark" style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="book-mark-title">VCC 业务入门</div>
+        <div class="book-mark-sub">目录</div>
+      </div>
+      <button class="icon-btn" onclick="toggleSidebar()" title="收起目录">收起</button>
+    </div>
+
+    <ul class="toc" id="toc">
+      <li><a href="#ch0"><span class="toc-num">序</span>知识脉络总览</a></li>
+      <li>
+        <a href="#ch1"><span class="toc-num">01</span>认识 VCC 与业务生态</a>
+        <ul class="toc-sub">
+          <li><a href="#s1-1">什么是 VCC</a></li>
+          <li><a href="#s1-2">生态角色与发卡模式</a></li>
+          <li><a href="#s1-3">Nobe 平台的商业定位</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#ch2"><span class="toc-num">02</span>核心概念与资金流转</a>
+        <ul class="toc-sub">
+          <li><a href="#s2-1">基础名词</a></li>
+          <li><a href="#s2-2">预存款账户与收款充值</a></li>
+          <li><a href="#s2-3">站内订单、流水与动账</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#ch3"><span class="toc-num">03</span>开卡、交易与异常处理</a>
+        <ul class="toc-sub">
+          <li><a href="#s3-1">异步开卡与卡片状态</a></li>
+          <li><a href="#s3-2">双信息机制与交易流程</a></li>
+          <li><a href="#s3-3">透支、冲正与异常</a></li>
+          <li><a href="#s3-4">事后争议处理</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#ch4"><span class="toc-num">04</span>风控、运营与多租户</a>
+        <ul class="toc-sub">
+          <li><a href="#s4-1">双层风控系统</a></li>
+          <li><a href="#s4-2">准入、KYC 与会员运营</a></li>
+          <li><a href="#s4-3">多租户与 RBAC 权限</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#ch5"><span class="toc-num">05</span>系统架构、原型与接口</a>
+        <ul class="toc-sub">
+          <li><a href="#s5-1">系统与部署架构</a></li>
+          <li><a href="#s5-2">客户端与运营后台</a></li>
+          <li><a href="#s5-3">通道 API 与开放平台</a></li>
+        </ul>
+      </li>
+      <li><a href="#ch6"><span class="toc-num">附</span>术语表与自测题</a></li>
+    </ul>
+
+    <div class="tools">
+      <div style="display:flex;gap:4px;">
+        <button class="icon-btn" onclick="changeFont(-1)" title="缩小字号">A-</button>
+        <button class="icon-btn" onclick="changeFont(1)" title="放大字号">A+</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深浅色">深色</button>
+      </div>
+      <button class="icon-btn" onclick="window.print()" title="打印或另存为 PDF">打印</button>
+    </div>
+  </aside>
+
+  <main class="reader">
+    <article class="page">
+      <header class="book-header">
+        <div>
+          <h1>VCC 虚拟信用卡业务入门</h1>
+          <p class="book-lead">从基础概念、资金流转、交易状态到风控与系统架构，按业务实际运转顺序梳理 VCC 体系。</p>
+        </div>
+      </header>
+
+      <!-- 序 -->
+      <section class="chapter" id="ch0">
+        <div class="chapter-label">序</div>
+        <h2>知识脉络总览</h2>
+        <p>VCC 业务涉及金融卡网、账户记账、交易状态和系统权限四条主线。开始阅读前，可以先看下面这张结构图，对全书 6 个部分建立位置感。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 980 510" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <rect x="390" y="215" width="200" height="76" rx="12" fill="#1e3a8a"/>
+            <text x="490" y="248" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">VCC 虚拟卡业务</text>
+            <text x="490" y="271" text-anchor="middle" fill="#bfdbfe" font-size="12">租卡 · 结算 · 交易 · 风控</text>
+
+            <path d="M390,238 C340,238 340,78 285,78" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+            <path d="M390,253 C340,253 340,253 285,253" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+            <path d="M390,268 C340,268 340,428 285,428" fill="none" stroke="#d97706" stroke-width="2.2"/>
+            <path d="M590,238 C640,238 640,78 695,78" fill="none" stroke="#e11d48" stroke-width="2.2"/>
+            <path d="M590,253 C640,253 640,253 695,253" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+            <path d="M590,268 C640,268 640,428 695,428" fill="none" stroke="#059669" stroke-width="2.2"/>
+
+            <rect x="170" y="56" width="115" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="227" y="83" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="700">1. 商业与生态</text>
+            <path d="M170,78 H150 V34 H135 M150,78 V78 H135 M150,78 V122 H135" fill="none" stroke="#93c5fd" stroke-width="1.4"/>
+            <rect x="12" y="18" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="38" text-anchor="middle" fill="#334155" font-size="11.5">6大角色与发卡模式</text>
+            <rect x="12" y="62" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="82" text-anchor="middle" fill="#334155" font-size="11.5">8大跨境应用场景</text>
+            <rect x="12" y="106" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="126" text-anchor="middle" fill="#334155" font-size="11.5">Nobe 租赁定位</text>
+
+            <rect x="170" y="231" width="115" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+            <text x="227" y="258" text-anchor="middle" fill="#0f766e" font-size="13.5" font-weight="700">2. 账户与资金</text>
+            <path d="M170,253 H150 V196 H135 M150,253 V240 H135 M150,253 V284 H135 M150,253 V328 H135" fill="none" stroke="#5eead4" stroke-width="1.4"/>
+            <rect x="12" y="180" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="200" text-anchor="middle" fill="#334155" font-size="11.5">卡BIN/限额/卡位槽</text>
+            <rect x="12" y="224" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="244" text-anchor="middle" fill="#334155" font-size="11.5">预存款(先冻后转)</text>
+            <rect x="12" y="268" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="288" text-anchor="middle" fill="#334155" font-size="11.5">线上/线下收款充值</text>
+            <rect x="12" y="312" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="332" text-anchor="middle" fill="#334155" font-size="11.5">订单、流水与动账</text>
+
+            <rect x="170" y="406" width="115" height="44" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="227" y="433" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="700">3. 卡片与交易</text>
+            <path d="M170,428 H150 V384 H135 M150,428 V428 H135 M150,428 V472 H135" fill="none" stroke="#fcd34d" stroke-width="1.4"/>
+            <rect x="12" y="368" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="388" text-anchor="middle" fill="#334155" font-size="11.5">异步开卡与状态</text>
+            <rect x="12" y="412" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="432" text-anchor="middle" fill="#334155" font-size="11.5">双信息交易流</text>
+            <rect x="12" y="456" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="476" text-anchor="middle" fill="#334155" font-size="11.5">退款/透支冲正/争议</text>
+
+            <rect x="695" y="56" width="115" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+            <text x="752" y="83" text-anchor="middle" fill="#be123c" font-size="13.5" font-weight="700">4. 风控与合规</text>
+            <path d="M810,78 H830 V34 H845 M830,78 V78 H845 M830,78 V122 H845" fill="none" stroke="#fda4af" stroke-width="1.4"/>
+            <rect x="845" y="18" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="38" text-anchor="middle" fill="#334155" font-size="11.5">KYC 实名与进件</text>
+            <rect x="845" y="62" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="82" text-anchor="middle" fill="#334155" font-size="11.5">3DS / AVS / MFA</text>
+            <rect x="845" y="106" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="126" text-anchor="middle" fill="#334155" font-size="11.5">标签规则与处置</text>
+
+            <rect x="695" y="231" width="115" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="752" y="258" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="700">5. 运营与权限</text>
+            <path d="M810,253 H830 V196 H845 M830,253 V240 H845 M830,253 V284 H845 M830,253 V328 H845" fill="none" stroke="#c4b5fd" stroke-width="1.4"/>
+            <rect x="845" y="180" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="200" text-anchor="middle" fill="#334155" font-size="11.5">多租户隔离架构</text>
+            <rect x="845" y="224" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="244" text-anchor="middle" fill="#334155" font-size="11.5">RBAC 与服务账号</text>
+            <rect x="845" y="268" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="288" text-anchor="middle" fill="#334155" font-size="11.5">会员套餐与优惠券</text>
+            <rect x="845" y="312" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="332" text-anchor="middle" fill="#334155" font-size="11.5">工单 / 客服 / 报表</text>
+
+            <rect x="695" y="406" width="115" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+            <text x="752" y="433" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="700">6. 架构与落地</text>
+            <path d="M810,428 H830 V384 H845 M830,428 V428 H845 M830,428 V472 H845" fill="none" stroke="#6ee7b7" stroke-width="1.4"/>
+            <rect x="845" y="368" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="388" text-anchor="middle" fill="#334155" font-size="11.5">产品/业务/云部署</text>
+            <rect x="845" y="412" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="432" text-anchor="middle" fill="#334155" font-size="11.5">SDK 与 Open API</text>
+            <rect x="845" y="456" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="906" y="476" text-anchor="middle" fill="#334155" font-size="11.5">客户端与运营后台</text>
+          </svg></div>
+          <figcaption><span>图 0-1　VCC 虚拟信用卡业务知识结构图</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+      </section>
+
+      <!-- 第一章 -->
+      <section class="chapter" id="ch1">
+        <div class="chapter-label">第一章</div>
+        <h2>认识 VCC 与业务生态</h2>
+
+        <h3 id="s1-1">1.1 什么是 VCC</h3>
+        <p><strong>VCC（Virtual Credit Card，虚拟信用卡）</strong>是金融机构发行的无实体数字化信用卡。它没有塑料或金属卡片，但在网购支付时具备和实体卡一样的要素：独立的卡号、有效期（Expires）和安全码（CVV）。业内有些公司也称它为预付卡或储值卡，实际用途相同。</p>
+        <p>用户在海外网站付款、购买 ChatGPT 订阅或给广告账户充值时，常遇到两个障碍：手头没有国际信用卡，或者担心把主卡信息交给陌生网站后被盗刷、被自动续费。VCC 可以看作从主资金池里随时生成的一张“带限额的电子副卡”：为单个网站单独开一张卡，设好支出上限，用完随时冻结或删除，不会影响主账户安全。</p>
+
+        <p>与实体信用卡相比，VCC 有四个主要特点：</p>
+        <ul>
+          <li>全数字化：全程在线生成和管理，卖家拿不到真实银行账户信息，能降低盗刷风险。</li>
+          <li>即时生成：申请流程简单，几分钟内即可开卡投入使用，大多数线上商店都接受付款。</li>
+          <li>额度可控：可按消费场景动态调整限额和有效期，防止订阅或广告超支。</li>
+          <li>多币种支付：适合跨境消费，可将美元等常用币种自动或灵活转换为欧元、英镑、港元等目标币种，减少换汇成本。</li>
+        </ul>
+        <p>不过，VCC 也有两个明显限制：它通常无法获得购物返利，不能提高个人信用评分，且少数线上商店会拒绝虚拟卡付款。</p>
+
+        <h3 id="s1-2">1.2 生态角色与发卡模式</h3>
+        <p>一张虚拟卡要在海外商户顺利扣款，底层依托国际信用卡的<strong>四方卡网模式</strong>（发卡行、卡组织、收单机构、商户与持卡人），再加上代理发卡的三方支付机构，共六个参与方协同运转。卡内资金主要有两种注入途径：绑定个人信用卡授权<strong>共享额度</strong>，或从银行结算账户、三方支付账户等<strong>充值转入</strong>。图 1-1 展示了各方协作关系及两种发卡模式。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 940 310" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#475569"/>
+              </marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+            <text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">1. 生态链路（发卡、资金控制与交易转发）</text>
+            <rect x="20" y="42" width="110" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="75" y="69" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">持卡人/消费者</text>
+            <rect x="20" y="114" width="110" height="36" rx="8" fill="#fff" stroke="#94a3b8"/>
+            <text x="75" y="137" text-anchor="middle" font-size="12" fill="#334155">资金账户</text>
+            <line x1="75" y1="86" x2="75" y2="112" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="82" y="103" font-size="10.5" fill="#64748b">持有</text>
+
+            <rect x="210" y="114" width="120" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-dasharray="4 2"/>
+            <text x="270" y="137" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">预算账户</text>
+            <line x1="130" y1="132" x2="207" y2="132" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="168" y="126" text-anchor="middle" font-size="10.5" fill="#64748b">充值/授权</text>
+
+            <rect x="210" y="42" width="120" height="44" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 2"/>
+            <text x="270" y="69" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b45309">VCC 虚拟卡</text>
+            <line x1="130" y1="64" x2="207" y2="64" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="168" y="58" text-anchor="middle" font-size="10.5" fill="#64748b">持有使用</text>
+            <line x1="270" y1="114" x2="270" y2="89" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr)"/>
+            <text x="303" y="104" font-size="10.5" fill="#0f766e">资金控制</text>
+
+            <rect x="395" y="42" width="130" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="460" y="61" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d28d9">发卡主体</text>
+            <text x="460" y="77" text-anchor="middle" font-size="10.5" fill="#7c3aed">发卡行 / 三方代理</text>
+            <line x1="395" y1="64" x2="333" y2="64" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+            <text x="364" y="58" text-anchor="middle" font-size="10.5" fill="#6d28d9">发卡</text>
+
+            <rect x="590" y="42" width="130" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+            <text x="655" y="61" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">卡组织</text>
+            <text x="655" y="77" text-anchor="middle" font-size="10.5" fill="#059669">Visa / Mastercard</text>
+            <line x1="590" y1="64" x2="528" y2="64" stroke="#059669" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="559" y="57" text-anchor="middle" font-size="10.5" fill="#047857">BIN/清算</text>
+
+            <rect x="785" y="42" width="135" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+            <text x="852" y="61" text-anchor="middle" font-size="12.5" font-weight="700" fill="#be123c">收单机构与商户</text>
+            <text x="852" y="77" text-anchor="middle" font-size="10.5" fill="#e11d48">交易主体/消费场所</text>
+            <line x1="720" y1="64" x2="782" y2="64" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="751" y="57" text-anchor="middle" font-size="10.5" fill="#64748b">交易转发</text>
+
+            <line x1="16" y1="168" x2="924" y2="168" stroke="#e2e8f0" stroke-dasharray="5 4"/>
+
+            <text x="16" y="192" font-size="13" font-weight="700" fill="#0f172a">2. 两种发卡模式与资金来源</text>
+            <rect x="20" y="206" width="440" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="36" y="227" font-size="12.5" font-weight="700" fill="#1d4ed8">银行直接发卡</text>
+            <rect x="36" y="238" width="128" height="48" rx="6" fill="#fff" stroke="#93c5fd"/>
+            <text x="100" y="258" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e3a8a">信用卡账户(共享额度)</text>
+            <text x="100" y="275" text-anchor="middle" font-size="11" fill="#475569">或 银行结算账户充值</text>
+            <line x1="164" y1="262" x2="198" y2="262" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="201" y="244" width="96" height="36" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="249" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">预算账户 01/02</text>
+            <line x1="297" y1="262" x2="328" y2="262" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="331" y="244" width="112" height="36" rx="6" fill="#fffbeb" stroke="#d97706"/>
+            <text x="387" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b45309">VCC 01/02/03</text>
+
+            <rect x="480" y="206" width="440" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="496" y="227" font-size="12.5" font-weight="700" fill="#0f766e">三方支付机构发卡（代理发卡行通道）</text>
+            <rect x="496" y="238" width="128" height="48" rx="6" fill="#fff" stroke="#5eead4"/>
+            <text x="560" y="258" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f766e">三方支付账户余额</text>
+            <text x="560" y="275" text-anchor="middle" font-size="11" fill="#475569">(电商收款/B2B资金等)</text>
+            <line x1="624" y1="262" x2="658" y2="262" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr)"/>
+            <rect x="661" y="244" width="96" height="36" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+            <text x="709" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f766e">预算账户 01/02</text>
+            <line x1="757" y1="262" x2="788" y2="262" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr)"/>
+            <rect x="791" y="244" width="112" height="36" rx="6" fill="#fffbeb" stroke="#d97706"/>
+            <text x="847" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b45309">VCC 01/02/03</text>
+          </svg></div>
+          <figcaption><span>图 1-1　VCC 核心生态关系与两种发卡模式</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <details>
+          <summary>六大参与方职责与八大常见业务场景</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>参与方</th><th>主要动作</th><th>角色定位</th></tr></thead>
+              <tbody>
+                <tr><td><strong>消费者</strong></td><td>发起开卡申请、预充值、在商户消费</td><td>VCC 需求方，可以是个人或企业</td></tr>
+                <tr><td><strong>三方支付机构</strong></td><td>接入发卡行通道获取发卡能力，自行推广获客</td><td>实质是发卡行的渠道代理</td></tr>
+                <tr><td><strong>发卡银行</strong></td><td>向卡组织请求制卡、管理卡片与充值、与卡组织清算</td><td>底层发卡与资金管理机构（充值时也承担收单）</td></tr>
+                <tr><td><strong>卡组织</strong></td><td>接受请求制卡并分配卡 BIN、转发支付请求、居中清算</td><td>国际清算网络（如 Visa、Mastercard），贯通发卡与收单</td></tr>
+                <tr><td><strong>收单机构</strong></td><td>接受商户支付请求，与卡组织和商户完成清结算</td><td>与一般外卡收单机构功能一致</td></tr>
+                <tr><td><strong>商户</strong></td><td>接受消费者付款，与收单机构结算</td><td>接受 VCC 支付的消费场所</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>应用场景</th><th>典型用途</th><th>主要优势</th><th>代表平台</th></tr></thead>
+              <tbody>
+                <tr><td><strong>跨境电商</strong></td><td>亚马逊店群月租支付、eBay 订单结算</td><td>批量开卡管理、规避地区限制</td><td>亚马逊、Shopify、速卖通</td></tr>
+                <tr><td><strong>广告投放</strong></td><td>TikTok / Facebook / Google Ads 充值</td><td>多账户管理、部分提供广告返佣</td><td>Google Ads、Meta 广告平台</td></tr>
+                <tr><td><strong>数字订阅</strong></td><td>Netflix / Spotify / AI 会员续费</td><td>防止自动续费扣款超支</td><td>OpenAI API、ChatGPT Plus</td></tr>
+                <tr><td><strong>海淘购物</strong></td><td>国际电商平台消费</td><td>多币种结算、降低汇率损失</td><td>eBay、AliExpress</td></tr>
+                <tr><td><strong>游戏充值</strong></td><td>Steam / 主机平台购买</td><td>即时生成，满足限时优惠需求</td><td>PlayStation Store、Xbox Live</td></tr>
+                <tr><td><strong>差旅服务</strong></td><td>国际机票酒店预订</td><td>单次使用后作废保障安全</td><td>Booking.com、Expedia</td></tr>
+                <tr><td><strong>企业财务</strong></td><td>部门账户分账管理</td><td>独立账户设置消费限额</td><td>差旅报销、SaaS 工具支付</td></tr>
+                <tr><td><strong>开发服务</strong></td><td>云服务器 / 域名支付</td><td>避免实体卡信息泄露风险</td><td>AWS、Azure</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <h3 id="s1-3">1.3 Nobe 平台的商业定位</h3>
+        <p>设计业务架构时，核心要回答两个问题：平台能为用户创造什么价值，以及公司靠什么盈利。按从外到内的四层划分，最外层是面向用户的<strong>用户层（用户界面）</strong>，往下依次是决定提供什么价值的<strong>服务层（服务能力）</strong>、定义怎么做的<strong>业务层（业务规则）</strong>，以及实际提供底层支持的<strong>接口层（服务实体）</strong>。</p>
+        <p>在这个框架下，<strong>Nobe 是一个基于 VCC 支付能力的卡借记与租赁平台</strong>，也可看作一个以用户为维度的交易分账系统。它的运作遵循四条基本规则：</p>
+        <ol>
+          <li>用户在 Nobe 开卡后只拥有卡片的使用权，卡片本身归属 Nobe。</li>
+          <li>用户完成开卡、激活并充值后，即可在国际交易平台（如亚马逊、ChatGPT）付款。</li>
+          <li>Nobe 对用户名下卡片产生的交易收取手续费，同时收取开卡费或会员套餐费。</li>
+          <li>上游卡商（银行）会对 Nobe 开出的卡做风控，所以 Nobe 必须提前对用户交易做风控，避免连累平台主账号。</li>
+        </ol>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 920 355" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs>
+              <marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#334155"/>
+              </marker>
+            </defs>
+            <rect x="16" y="26" width="128" height="295" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <text x="80" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">国际交易平台</text>
+            <rect x="30" y="72" width="100" height="44" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="80" y="99" text-anchor="middle" font-size="12.5" fill="#334155">更多平台</text>
+            <rect x="30" y="142" width="100" height="44" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="80" y="169" text-anchor="middle" font-size="12.5" fill="#334155">ChatGPT</text>
+            <rect x="30" y="212" width="100" height="44" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="80" y="239" text-anchor="middle" font-size="12.5" fill="#334155">亚马逊</text>
+
+            <rect x="215" y="18" width="440" height="78" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="435" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">上游卡商（银行）</text>
+            <rect x="235" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="290" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 A</text>
+            <rect x="380" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="435" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 B</text>
+            <rect x="525" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="580" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 Xx</text>
+
+            <rect x="215" y="136" width="440" height="82" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+            <rect x="229" y="144" width="412" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="435" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">交易风控（实时拦截 / 打标 / 处置）</text>
+            <text x="435" y="198" text-anchor="middle" font-size="15" font-weight="800" fill="#1e3a8a">NOBE 平台</text>
+
+            <rect x="215" y="256" width="440" height="82" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+            <text x="435" y="278" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">平台用户</text>
+            <rect x="240" y="290" width="130" height="34" rx="7" fill="#fff" stroke="#0d9488"/><text x="305" y="311" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">VCC 虚拟卡</text>
+            <rect x="500" y="290" width="130" height="34" rx="7" fill="#fff" stroke="#0d9488"/><text x="565" y="311" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">用户钱包</text>
+            <line x1="500" y1="302" x2="374" y2="302" stroke="#0d9488" stroke-width="1.6" marker-end="url(#m1)"/>
+            <text x="435" y="297" text-anchor="middle" font-size="11" fill="#0f766e">充值(调增限额)</text>
+            <line x1="370" y1="316" x2="496" y2="316" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#m1)"/>
+            <text x="435" y="330" text-anchor="middle" font-size="10.5" fill="#64748b">提现(仅OpenAPI租户)</text>
+
+            <rect x="720" y="128" width="184" height="196" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="812" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">收款渠道</text>
+            <rect x="734" y="164" width="90" height="58" rx="7" fill="#fff" stroke="#c4b5fd"/>
+            <text x="779" y="189" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b21b6">Nobe 收款</text>
+            <text x="779" y="206" text-anchor="middle" font-size="11.5" fill="#6d28d9">账号 B</text>
+            <rect x="734" y="246" width="90" height="58" rx="7" fill="#fff" stroke="#c4b5fd"/>
+            <text x="779" y="271" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b21b6">Nobe 收款</text>
+            <text x="779" y="288" text-anchor="middle" font-size="11.5" fill="#6d28d9">账号 A</text>
+            <rect x="836" y="164" width="54" height="58" rx="7" fill="#ede9fe" stroke="#a78bfa"/><text x="863" y="198" text-anchor="middle" font-size="12" fill="#5b21b6">人工</text>
+            <rect x="836" y="246" width="54" height="58" rx="7" fill="#ede9fe" stroke="#a78bfa"/><text x="863" y="280" text-anchor="middle" font-size="12" fill="#5b21b6">在线</text>
+
+            <line x1="144" y1="54" x2="212" y2="54" stroke="#334155" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="178" y="47" text-anchor="middle" font-size="11" fill="#334155">交易通知</text>
+            <line x1="290" y1="84" x2="290" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="290" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="-26">交易通知</text>
+            <line x1="435" y1="84" x2="435" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="435" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="28">交易通知</text>
+            <line x1="580" y1="84" x2="580" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="580" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="36">主账号充值通知</text>
+
+            <line x1="315" y1="218" x2="315" y2="253" stroke="#0d9488" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="315" y="240" text-anchor="middle" font-size="11" fill="#0f766e" dx="-34">卡交易记账</text>
+            <line x1="555" y1="218" x2="555" y2="253" stroke="#0d9488" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="555" y="240" text-anchor="middle" font-size="11" fill="#0f766e" dx="44">钱包充值入账</text>
+
+            <line x1="215" y1="305" x2="147" y2="305" stroke="#e11d48" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="181" y="320" text-anchor="middle" font-size="11" fill="#be123c">消费</text>
+            <line x1="144" y1="278" x2="212" y2="278" stroke="#059669" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="178" y="272" text-anchor="middle" font-size="11" fill="#047857">退款</text>
+
+            <line x1="655" y1="286" x2="717" y2="286" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="686" y="279" text-anchor="middle" font-size="11" fill="#6d28d9">打款</text>
+            <line x1="720" y1="186" x2="658" y2="186" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#m1)"/>
+            <text x="689" y="179" text-anchor="middle" font-size="11" fill="#6d28d9">收款通知</text>
+          </svg></div>
+          <figcaption><span>图 1-2　Nobe 平台资金流与交易信息流</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <div class="ch-nav"><span></span><a href="#ch2">下一章：核心概念与资金流转 →</a></div>
+      </section>
+
+      <!-- 第二章 -->
+      <section class="chapter" id="ch2">
+        <div class="chapter-label">第二章</div>
+        <h2>核心概念与资金流转</h2>
+
+        <h3 id="s2-1">2.1 基础名词</h3>
+        <p>进入具体业务流程前，先明确八组高频术语的准确含义。</p>
+
+        <div class="def-grid">
+          <div class="def-item">
+            <div class="def-term">卡商与卡商账户</div>
+            <p>卡商是上游发卡或供卡机构，通常是银行，也可能是二级代理商，提供开卡、删卡、激活、冻结和交易推送能力。卡商账户是平台在卡商开通的主资金账户。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">卡 BIN（发卡行识别码）</div>
+            <p>Bank Identification Number，出现在卡号前 6 位（ISO 已逐步扩展至 8 位）。完整卡号由 <code>BIN + 发卡行自定义位 + 校验码</code> 组成。BIN 决定了发卡地区、卡片属性和商家通过率，例如 ChatGPT 付款只支持特定卡段。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">卡限额</div>
+            <p>VCC 本身没有独立余额，所有消费都从平台在卡商的主账户扣款。卡限额是指这张卡最多能共享主账户的额度上限。系统通过调高或调低卡限额，确保用户充多少才能花多少。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">预付卡与共享卡</div>
+            <p>预付卡（常规卡）先充值再消费。共享卡则关联一个共享资金账户，多张卡通过各自的卡限额共同使用账户里的余额。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">卡位与卡槽</div>
+            <p>两者都用来限制用户的开卡数量。区别在于统计口径：<strong>卡位</strong>包含已删除的卡片（累计开卡上限），<strong>卡槽</strong>不包含已删除卡片（当前存活卡上限）。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">有效期与 CVV</div>
+            <p>有效期是卡片的截止使用时间。Nobe 将有效期固定为 1 年，即使上游实际卡片有效期为 3 年，也只允许使用 1 年。CVV 是支付时填写的安全校验码，用于减少线上诈骗。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">3DS 验证</div>
+            <p>3-Domain Secure，为线上交易增加一层发卡行身份核验（常跳转银行页输入密码或短信验证码）。三个域分别是收单域（商户与收单行）、互通域（卡组织目录服务器）和发卡域（发卡行风险裁决服务器）。</p>
+          </div>
+          <div class="def-item">
+            <div class="def-term">AVS 验证与 MCC 码</div>
+            <p>AVS（地址验证服务）核对账单地址是否与持卡人账户地址一致，目前主要用于美国、加拿大和英国。MCC（商户类别码）是 4 位行业编码，用于识别商户类型、核算费率和匹配风控规则。</p>
+          </div>
+        </div>
+
+        <div class="note warn">
+          <div class="note-title">注意区分两种“拒付”</div>
+          <p>中文语境里常把两个不同的英文概念都称作“拒付”：<strong>Decline</strong> 发生在刷卡当下，因余额不足、卡状态异常或风控拦截导致扣款直接失败；<strong>Chargeback</strong> 发生在交易清算完成之后（最长 120 天内），指持卡人以盗刷或未收到货为由发起争议，要求从商户追回资金。</p>
+        </div>
+
+        <h3 id="s2-2">2.2 预存款账户与收款充值</h3>
+        <p>平台的资金管理采用<strong>预存款账户模型</strong>，即先充值后消费。为了让扣款环节更稳定，系统在付款时采取<strong>先冻结、后转出</strong>的方式：提前锁定本次交易所需金额，防止实际结算时余额不足。</p>
+        <p>预存款账户具备转入、冻结、冻结转出、解冻和退款五项基础能力，向下衍生出 VCC（预付卡、共享卡）和钱包（用户钱包、租户钱包、共享钱包）两类实体。账务核算遵循以下公式（不同卡商对退款是退回单卡还是主账户的实现略有差异）：</p>
+
+        <div class="formula">
+          <div>卡可用余额 = 卡限额 − 累计净消费 <span>（不含退款，包含手续费）</span></div>
+          <div>账户余额 = 累计充值 − 累计消费 − 累计手续费 + 累计退款</div>
+          <div>账户可用余额 = 账户余额 − 冻结金额</div>
+          <div>预算账户可用余额 = 资金账户余额 − 待清算账户余额</div>
+        </div>
+
+        <p>用户给钱包充值的资金渠道分为两类：线上渠道（如 USDT 在线支付，支付平台通过 Webhook 通知系统自动入账），以及线下打款（支付宝联系客服提交充值工单，ACH 或万里汇提交汇款证明后由财务审核入账）。在更广泛的跨境支付平台中，预算账户资金还可以直接来自跨境电商收款（支持系统自动分配或指定店铺扣款）、境外收单资金、外贸 B2B 收款或银行结算账户转账。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 940 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs>
+              <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="#475569"/>
+              </marker>
+            </defs>
+            <rect x="14" y="20" width="235" height="122" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="131" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">线上充值（自动入账）</text>
+            <text x="26" y="64" font-size="11.5" fill="#334155">• 渠道：USDT 在线支付</text>
+            <text x="26" y="84" font-size="11.5" fill="#334155">• 流程：支付平台 → Webhook → Nobe</text>
+            <text x="26" y="106" font-size="11" fill="#64748b">其他资金源：跨境电商收款(自动/</text>
+            <text x="26" y="122" font-size="11" fill="#64748b">指定店铺)、境外收单、外贸B2B、银行户</text>
+
+            <rect x="14" y="160" width="235" height="145" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+            <text x="131" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d28d9">线下打款（人工审核入账）</text>
+            <rect x="26" y="192" width="211" height="44" rx="6" fill="#fff" stroke="#ddd6fe"/>
+            <text x="34" y="210" font-size="11.5" font-weight="600" fill="#5b21b6">支付宝</text>
+            <text x="34" y="227" font-size="11" fill="#475569">联系客服 → 确认并提交充值工单</text>
+            <rect x="26" y="246" width="211" height="44" rx="6" fill="#fff" stroke="#ddd6fe"/>
+            <text x="34" y="264" font-size="11.5" font-weight="600" fill="#5b21b6">ACH / 万里汇（WorldFirst）</text>
+            <text x="34" y="281" font-size="11" fill="#475569">提交汇款证明 → 财务确认与审核</text>
+
+            <rect x="315" y="128" width="170" height="84" rx="12" fill="#0f766e"/>
+            <text x="400" y="162" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">用户钱包</text>
+            <text x="400" y="182" text-anchor="middle" font-size="11.5" fill="#99f6e4">虚拟资金账户</text>
+            <text x="400" y="199" text-anchor="middle" font-size="10.5" fill="#ccfbf1">记录全量资金明细</text>
+
+            <rect x="295" y="18" width="440" height="72" rx="10" fill="#ecfdf5" stroke="#10b981"/>
+            <text x="515" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">三类退款回流到钱包</text>
+            <rect x="307" y="48" width="132" height="32" rx="6" fill="#fff" stroke="#6ee7b7"/><text x="373" y="68" text-anchor="middle" font-size="10.5" fill="#065f46">卡提现(仅OpenAPI租户)</text>
+            <rect x="449" y="48" width="122" height="32" rx="6" fill="#fff" stroke="#6ee7b7"/><text x="510" y="68" text-anchor="middle" font-size="10.5" fill="#065f46">删卡卡余额退回</text>
+            <rect x="581" y="48" width="142" height="32" rx="6" fill="#fff" stroke="#6ee7b7"/><text x="652" y="68" text-anchor="middle" font-size="10.5" fill="#065f46">套餐升级未用完退回</text>
+
+            <rect x="565" y="120" width="355" height="190" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+            <text x="742" y="142" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">钱包三类支出</text>
+
+            <rect x="582" y="156" width="110" height="40" rx="7" fill="#fff" stroke="#f59e0b"/><text x="637" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">1. 开卡</text>
+            <rect x="722" y="154" width="182" height="20" rx="4" fill="#fef3c7"/><text x="813" y="168" text-anchor="middle" font-size="11" fill="#78350f">开卡费</text>
+            <rect x="722" y="178" width="182" height="20" rx="4" fill="#fef3c7"/><text x="813" y="192" text-anchor="middle" font-size="11" fill="#78350f">首次充值</text>
+
+            <rect x="582" y="208" width="110" height="40" rx="7" fill="#fff" stroke="#f59e0b"/><text x="637" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">2. 卡充值</text>
+            <rect x="722" y="206" width="182" height="20" rx="4" fill="#fef3c7"/><text x="813" y="220" text-anchor="middle" font-size="11" fill="#78350f">正常充值</text>
+            <rect x="722" y="230" width="182" height="20" rx="4" fill="#fee2e2"/><text x="813" y="244" text-anchor="middle" font-size="11" fill="#991b1b">卡透支冲正</text>
+
+            <rect x="582" y="260" width="110" height="36" rx="7" fill="#fff" stroke="#f59e0b"/><text x="637" y="283" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">3. 套餐购买</text>
+            <rect x="722" y="264" width="182" height="28" rx="4" fill="#fef3c7"/><text x="813" y="282" text-anchor="middle" font-size="11" fill="#78350f">个人版 / 专业版 / 旗舰版</text>
+
+            <path d="M249,82 H282 V155 H312" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#a2)"/>
+            <path d="M249,232 H282 V185 H312" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#a2)"/>
+            <text x="282" y="172" text-anchor="middle" font-size="10.5" fill="#0f172a" font-weight="600">充值到账</text>
+            <line x1="400" y1="90" x2="400" y2="125" stroke="#059669" stroke-width="1.8" marker-end="url(#a2)"/>
+            <text x="432" y="112" font-size="10.5" fill="#047857" font-weight="600">退款到账</text>
+            <line x1="485" y1="170" x2="562" y2="170" stroke="#d97706" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="524" y="162" text-anchor="middle" font-size="11" fill="#b45309" font-weight="700">支出</text>
+            <line x1="692" y1="176" x2="719" y2="176" stroke="#b45309" stroke-width="1.2" marker-end="url(#a2)"/>
+            <line x1="692" y1="228" x2="719" y2="228" stroke="#b45309" stroke-width="1.2" marker-end="url(#a2)"/>
+            <line x1="692" y1="278" x2="719" y2="278" stroke="#b45309" stroke-width="1.2" marker-end="url(#a2)"/>
+          </svg></div>
+          <figcaption><span>图 2-1　充值渠道、用户钱包与卡片支出回流关系</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <h3 id="s2-3">2.3 站内订单、流水与动账</h3>
+        <p>系统内部发生的交易（如购买会员套餐、开卡、子账号开通）按“<strong>业务订单 → 支付单 → 支付方式 → 支付流程与流水</strong>”逐层关联，涉及五个财务概念：<strong>商品</strong>是用于交换使用价值的标的；<strong>订单</strong>记录买卖双方的交易意向与支付背景，与交易笔数一一对应；<strong>支付单</strong>记录订单金额、交易双方、支付方式和优惠券等属性；<strong>支付方式</strong>指具体渠道（银行卡、支付宝、钱包余额、优惠券、VCC，外部银行扣款则经由银行交易推送触发）；<strong>交易流水</strong>记录流水号、支付方式与支付金额，证明某账户在特定时间发生的资金变动事实，与账户明细一一对应。</p>
+        <div class="note">
+          <div class="note-title">举例区分订单与流水</div>
+          <p>在电商平台买一块 1000 元的手表，其中 500 元用余额支付，500 元用银行卡支付。这笔交易只生成 1 个订单，但会产生 2 条资金流水（余额支出 500 元、银行卡支出 500 元）。</p>
+        </div>
+
+        <details>
+          <summary>卡片余额的九种常见动账类型</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>动账类型</th><th>说明</th><th>卡余额变化</th></tr></thead>
+              <tbody>
+                <tr><td><strong>消费授权</strong></td><td>卡在商户消费，商户发起扣款请求</td><td>减少</td></tr>
+                <tr><td><strong>消费退款</strong></td><td>商户退回原消费款项</td><td>增加</td></tr>
+                <tr><td><strong>授权撤销</strong></td><td>原授权取消或超时释放额度</td><td>增加</td></tr>
+                <tr><td><strong>手续费</strong></td><td>授权交易费、小额交易费、3DS 费、失败手续费、跨境交易费等</td><td>减少</td></tr>
+                <tr><td><strong>休眠费</strong></td><td>卡片长期未使用产生的费用</td><td>减少</td></tr>
+                <tr><td><strong>卡充值</strong></td><td>从预算账户或钱包向卡片转入资金</td><td>增加</td></tr>
+                <tr><td><strong>卡退款（转出）</strong></td><td>卡中余额退回预算账户或原资金来源</td><td>减少</td></tr>
+                <tr><td><strong>补扣款 / 非消费扣款</strong></td><td>汇率差补扣、罚款、调账等非消费扣款</td><td>减少</td></tr>
+                <tr><td><strong>账户验证</strong></td><td>商户绑卡时发起的 0 元验证</td><td>不变</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="ch-nav"><a href="#ch1">← 上一章：认识 VCC 与业务生态</a><a href="#ch3">下一章：开卡、交易与异常处理 →</a></div>
+      </section>
+
+      <!-- 第三章 -->
+      <section class="chapter" id="ch3">
+        <div class="chapter-label">第三章</div>
+        <h2>开卡、交易与异常处理</h2>
+
+        <h3 id="s3-1">3.1 异步开卡与卡片状态</h3>
+        <p>开卡需要连续调用上游卡商接口，耗时较长，因此系统采用<strong>异步任务队列</strong>处理。每个开卡任务分配唯一任务 ID，一次可开单张或多张卡。平台把开卡拆为“创建持卡人 → 关联创建卡 → 激活”三个步骤记录在明细中；任意一步失败时，只要未达到最大重试次数，系统都会将它放回队列重试。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 920 245" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+            <rect x="10" y="10" width="900" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="10" y="10" width="54" height="68" rx="8" fill="#e2e8f0"/><text x="37" y="49" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">用户</text>
+            <rect x="10" y="88" width="900" height="68" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <rect x="10" y="88" width="54" height="68" rx="8" fill="#bfdbfe"/><text x="37" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">平台</text>
+            <rect x="10" y="166" width="900" height="68" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+            <rect x="10" y="166" width="54" height="68" rx="8" fill="#fde68a"/><text x="37" y="205" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">卡商</text>
+
+            <rect x="85" y="24" width="150" height="40" rx="6" fill="#fff" stroke="#64748b"/><text x="160" y="48" text-anchor="middle" font-size="11.5">查租户可用卡段并选择</text>
+            <rect x="275" y="24" width="160" height="40" rx="6" fill="#fff" stroke="#64748b"/><text x="355" y="48" text-anchor="middle" font-size="11.5">填持卡人、卡额度并提交</text>
+            <rect x="520" y="24" width="110" height="40" rx="6" fill="#fff" stroke="#64748b"/><text x="575" y="48" text-anchor="middle" font-size="11.5">等待异步开卡</text>
+            <rect x="740" y="24" width="145" height="40" rx="6" fill="#ecfdf5" stroke="#10b981"/><text x="812" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">接收通知 · 开卡完成</text>
+            <line x1="235" y1="44" x2="272" y2="44" stroke="#334155" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="435" y1="44" x2="517" y2="44" stroke="#334155" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="630" y1="44" x2="737" y2="44" stroke="#334155" stroke-width="1.4" marker-end="url(#a3)"/>
+
+            <rect x="130" y="102" width="120" height="40" rx="6" fill="#fff" stroke="#2563eb"/><text x="190" y="126" text-anchor="middle" font-size="11.5">定时任务扫描队列</text>
+            <rect x="295" y="102" width="120" height="40" rx="6" fill="#fff" stroke="#2563eb"/><text x="355" y="126" text-anchor="middle" font-size="11.5" font-weight="600">生成开卡任务</text>
+            <rect x="490" y="102" width="130" height="40" rx="6" fill="#fff" stroke="#2563eb"/><text x="555" y="126" text-anchor="middle" font-size="11.5">处理器分步调卡商</text>
+            <rect x="740" y="102" width="145" height="40" rx="6" fill="#fff" stroke="#2563eb"/><text x="812" y="126" text-anchor="middle" font-size="11.5">更新记录与生成虚拟卡</text>
+            <line x1="355" y1="64" x2="355" y2="99" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#a3)"/>
+            <line x1="250" y1="122" x2="292" y2="122" stroke="#2563eb" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="415" y1="122" x2="487" y2="122" stroke="#2563eb" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="620" y1="122" x2="737" y2="122" stroke="#2563eb" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="812" y1="102" x2="812" y2="67" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#a3)"/>
+
+            <rect x="195" y="180" width="110" height="40" rx="6" fill="#fff" stroke="#d97706"/><text x="250" y="204" text-anchor="middle" font-size="11.5">卡商 OpenAPI</text>
+            <rect x="355" y="180" width="120" height="40" rx="6" fill="#fff" stroke="#d97706"/><text x="415" y="204" text-anchor="middle" font-size="11.5">1. 创建持卡人</text>
+            <rect x="520" y="180" width="110" height="40" rx="6" fill="#fff" stroke="#d97706"/><text x="575" y="204" text-anchor="middle" font-size="11.5">2. 关联创建卡</text>
+            <rect x="675" y="180" width="115" height="40" rx="6" fill="#fff" stroke="#d97706"/><text x="732" y="204" text-anchor="middle" font-size="11.5">3. 激活完成</text>
+            <line x1="305" y1="200" x2="352" y2="200" stroke="#d97706" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="475" y1="200" x2="517" y2="200" stroke="#d97706" stroke-width="1.4" marker-end="url(#a3)"/>
+            <line x1="630" y1="200" x2="672" y2="200" stroke="#d97706" stroke-width="1.4" marker-end="url(#a3)"/>
+            <path d="M555,142 V160 H250 V177" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#a3)"/>
+            <path d="M415,180 C415,155 375,155 365,145" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#a3)"/>
+            <text x="440" y="156" font-size="10.5" fill="#be123c" font-weight="600">步骤失败 → 未超重试上限则回队重试</text>
+          </svg></div>
+          <figcaption><span>图 3-1　异步开卡与失败重试流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <p>日常卡片管理共九项操作：开卡、激活卡、删除卡、冻结与解冻、调整卡限额、修改持卡人信息（仅部分卡商支持）、查询卡详情、查询卡交易、查询卡限额（仅部分卡商支持）。卡片在生命周期内会处于五种状态之一：<strong>正常</strong>（可正常支付）、<strong>待激活</strong>（需手动激活）、<strong>已冻结</strong>（暂不可用，解冻后恢复）、<strong>已注销</strong>（永久废弃）、<strong>已过期</strong>（到达有效期，需换新卡）。</p>
+        <p>在实际使用中，给单卡充值建议略高于预期交易额，以免商户发起小额预验证时余额不足。冻结或注销卡片前，应先在已绑定的电商或订阅平台解绑，防止持续扣款失败影响整个账户信誉；注销时卡片内未转出的余额通常会在 60 天内退回原账户。</p>
+
+        <h3 id="s3-2">3.2 双信息机制与交易流程</h3>
+        <p>国内常见的移动支付大多采用单信息模式，刷卡瞬间即完成记账扣款。国际卡组织（Visa、Mastercard）则广泛使用<strong>双信息模式（Dual-Message）</strong>，把一笔消费拆成两步：</p>
+        <ol>
+          <li><strong>授权（Authorization，状态为 Pending）</strong>：持卡人提交付款后，发卡行校验余额与风险并先<strong>冻结</strong>对应额度，此时资金尚未真正转给商户，类似住酒店刷押金。</li>
+          <li><strong>请款清算（Clearing/Settlement，状态为 Completed）</strong>：商户确认发货或在日终打包请款，卡组织完成多币种换算，真正<strong>扣减余额</strong>并结算给商户。若商户主动取消或超期未请款，冻结额度会转为撤销（Reversed）或过期（Expired）并解冻。</li>
+        </ol>
+        <p>对应到标准交易生命周期，一笔交易依次经历<strong>初始化</strong>（校验卡号/有效期/CVV2）→ <strong>授权中</strong>（校验金额范围、MCC 码与实时风控）→ <strong>已授权</strong>（冻结额度并生成授权码）→ <strong>清算中</strong>（进入卡组织网络完成多币种转换）→ <strong>已清算</strong>（资金结算至商户，单次卡自动失效），异常分支则进入<strong>已拒绝</strong>或<strong>已争议</strong>。</p>
+
+        <div class="tabs" data-tabs="tx">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-target="tx1">正常消费</button>
+            <button class="tab-btn" data-target="tx2">交易被拒（Decline）</button>
+            <button class="tab-btn" data-target="tx3">撤销与超时</button>
+            <button class="tab-btn" data-target="tx4">退款与站内扣费</button>
+            <button class="tab-btn" data-target="tx5">发卡到清算 20 步全景</button>
+          </div>
+
+          <div class="tab-panel active" id="tx1">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="sq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <rect x="20" y="10" width="110" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="75" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">用户</text>
+                <rect x="230" y="10" width="130" height="32" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="295" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">交易平台(商户)</text>
+                <rect x="460" y="10" width="150" height="32" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="535" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">支付通道 / 卡商银行</text>
+                <rect x="720" y="10" width="130" height="32" rx="6" fill="#f5f3ff" stroke="#7c3aed"/><text x="785" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">NOBE 平台</text>
+                <line x1="75" y1="42" x2="75" y2="290" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="295" y1="42" x2="295" y2="290" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="535" y1="42" x2="535" y2="290" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="785" y1="42" x2="785" y2="290" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+
+                <line x1="75" y1="68" x2="292" y2="68" stroke="#334155" stroke-width="1.5" marker-end="url(#sq)"/><text x="183" y="62" text-anchor="middle" font-size="11">1. 输入卡号/Expires/CVV 验证付款</text>
+                <line x1="295" y1="94" x2="532" y2="94" stroke="#334155" stroke-width="1.5" marker-end="url(#sq)"/><text x="413" y="88" text-anchor="middle" font-size="11">2. 商家确认后推送交易</text>
+                <line x1="535" y1="120" x2="782" y2="120" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#sq)"/><text x="658" y="114" text-anchor="middle" font-size="11" fill="#6d28d9">3. 交易问询（仅部分卡商支持）</text>
+                <line x1="785" y1="142" x2="538" y2="142" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#sq)"/><text x="658" y="136" text-anchor="middle" font-size="11" fill="#6d28d9">风控校验通过 → 同意</text>
+                <line x1="535" y1="170" x2="782" y2="170" stroke="#2563eb" stroke-width="1.6" marker-end="url(#sq)"/><text x="658" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">4. Pending 推送 → 冻结卡余额</text>
+                <line x1="535" y1="202" x2="298" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#sq)"/><text x="413" y="196" text-anchor="middle" font-size="11">5. 交易确认（电商等场景）→ 商户同意扣款</text>
+                <line x1="535" y1="236" x2="782" y2="236" stroke="#059669" stroke-width="1.8" marker-end="url(#sq)"/><text x="658" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">6. Completed 推送 → 扣减卡余额</text>
+                <line x1="535" y1="268" x2="298" y2="268" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#sq)"/><text x="413" y="262" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">7. 扣款成功 · 交易完成</text>
+              </svg></div>
+              <figcaption><span>图 3-2　正常消费时序（Pending → Completed）</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="tx2">
+            <div class="def-grid def-grid-3">
+              <div class="def-item">
+                <div class="def-term">Nobe 侧风控拦截</div>
+                <p>通道发起交易问询后，Nobe 风控规则命中并直接回复拒绝，随后通道推送 <code>Decline</code> 数据，Nobe 记录风控结果。</p>
+              </div>
+              <div class="def-item">
+                <div class="def-term">商家、通道或卡商拦截</div>
+                <p>交易在商户、支付通道或卡商银行侧直接命中风控，银行推送 <code>Decline</code> 给 Nobe，商户收到交易失败。</p>
+              </div>
+              <div class="def-item">
+                <div class="def-term">余额不足或卡不可用</div>
+                <p>常见于亚马逊、ChatGPT 等订阅扣款。若银行判定卡余额不足或卡状态异常，扣款失败并推送 <code>Decline</code>，交易取消。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tx3">
+            <div class="def-grid">
+              <div class="def-item">
+                <div class="def-term">Pending → Reversed（交易撤销）</div>
+                <p>收到 Pending 并冻结卡余额后，如果商户主动撤销或用户取消订单，银行会推送 <code>Reversed</code> 通知，平台随即解冻卡余额。</p>
+              </div>
+              <div class="def-item">
+                <div class="def-term">Pending → Expired（交易超时）</div>
+                <p>收到 Pending 并冻结卡余额后，如果商户超期未确认或交易平台处理超时，银行会推送 <code>Expired</code> 通知，平台随即解冻卡余额。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tx4">
+            <div class="def-grid">
+              <div class="def-item">
+                <div class="def-term">退款流程</div>
+                <p>退款一般由商家发起（协商退款或商品缺货），大多数情况直接推送 <code>refunded</code> 通知。完整链路包含三种变体：<code>Pending → Completed</code>（收到 Completed 时增加卡余额）、<code>Pending → Reversed → Completed</code>，以及 <code>Pending → Decline</code>（商户验货不通过拒退，或卡商/平台处理出错）。</p>
+              </div>
+              <div class="def-item">
+                <div class="def-term">站内卡片费用扣减</div>
+                <p>平台向 VCC 收取的手续费、月费不走卡组织交易网络，而是直接通过<strong>调减卡限额</strong>完成扣费。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tx5">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="s20" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <rect x="8" y="46" width="884" height="62" rx="6" fill="#eff6ff" fill-opacity=".6" stroke="#bfdbfe" stroke-dasharray="4 2"/><text x="16" y="80" font-size="11.5" font-weight="700" fill="#1d4ed8">发卡</text>
+                <rect x="8" y="114" width="884" height="50" rx="6" fill="#f0fdfa" fill-opacity=".6" stroke="#99f6e4" stroke-dasharray="4 2"/><text x="16" y="143" font-size="11.5" font-weight="700" fill="#0f766e">充值</text>
+                <rect x="8" y="170" width="884" height="78" rx="6" fill="#fffbeb" fill-opacity=".6" stroke="#fde68a" stroke-dasharray="4 2"/><text x="16" y="213" font-size="11.5" font-weight="700" fill="#b45309">消费</text>
+                <rect x="8" y="254" width="884" height="58" rx="6" fill="#f5f3ff" fill-opacity=".6" stroke="#ddd6fe" stroke-dasharray="4 2"/><text x="16" y="287" font-size="11.5" font-weight="700" fill="#6d28d9">清算</text>
+
+                <rect x="70" y="8" width="96" height="30" rx="6" fill="#1e293b"/><text x="118" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">消费者</text>
+                <rect x="245" y="8" width="96" height="30" rx="6" fill="#1e293b"/><text x="293" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">发卡行</text>
+                <rect x="425" y="8" width="96" height="30" rx="6" fill="#1e293b"/><text x="473" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">卡组织</text>
+                <rect x="605" y="8" width="96" height="30" rx="6" fill="#1e293b"/><text x="653" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">收单机构</text>
+                <rect x="780" y="8" width="96" height="30" rx="6" fill="#1e293b"/><text x="828" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">商户平台</text>
+
+                <line x1="118" y1="38" x2="118" y2="314" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                <line x1="293" y1="38" x2="293" y2="314" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                <line x1="473" y1="38" x2="473" y2="314" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                <line x1="653" y1="38" x2="653" y2="314" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                <line x1="828" y1="38" x2="828" y2="314" stroke="#94a3b8" stroke-dasharray="3 3"/>
+
+                <line x1="118" y1="64" x2="290" y2="64" stroke="#2563eb" stroke-width="1.3" marker-end="url(#s20)"/><text x="204" y="59" text-anchor="middle" font-size="10.5">01 申请开卡</text>
+                <line x1="293" y1="64" x2="470" y2="64" stroke="#2563eb" stroke-width="1.3" marker-end="url(#s20)"/><text x="383" y="59" text-anchor="middle" font-size="10.5">02 提交 KYC → 03 生成BIN/卡号</text>
+                <line x1="473" y1="92" x2="296" y2="92" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#s20)"/><text x="383" y="87" text-anchor="middle" font-size="10.5">04 返回BIN/卡号</text>
+                <line x1="293" y1="92" x2="121" y2="92" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#s20)"/><text x="204" y="87" text-anchor="middle" font-size="10.5">05 展示卡号成功</text>
+
+                <line x1="118" y1="132" x2="290" y2="132" stroke="#0d9488" stroke-width="1.3" marker-end="url(#s20)"/><text x="204" y="127" text-anchor="middle" font-size="10.5">06 充值请求</text>
+                <line x1="293" y1="132" x2="470" y2="132" stroke="#0d9488" stroke-width="1.3" marker-end="url(#s20)"/><text x="383" y="127" text-anchor="middle" font-size="10.5">07 增加余额通知</text>
+                <line x1="473" y1="152" x2="121" y2="152" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#s20)"/><text x="295" y="148" text-anchor="middle" font-size="10.5">08~09 充值完成通知</text>
+
+                <line x1="118" y1="186" x2="825" y2="186" stroke="#d97706" stroke-width="1.4" marker-end="url(#s20)"/><text x="473" y="182" text-anchor="middle" font-size="10.5" font-weight="600">10 发起消费付款</text>
+                <line x1="828" y1="208" x2="656" y2="208" stroke="#d97706" stroke-width="1.3" marker-end="url(#s20)"/><text x="742" y="203" text-anchor="middle" font-size="10">11 支付请求</text>
+                <line x1="653" y1="208" x2="476" y2="208" stroke="#d97706" stroke-width="1.3" marker-end="url(#s20)"/><text x="563" y="203" text-anchor="middle" font-size="10">12 路由卡组织</text>
+                <line x1="473" y1="208" x2="296" y2="208" stroke="#d97706" stroke-width="1.3" marker-end="url(#s20)"/><text x="383" y="203" text-anchor="middle" font-size="10">13 转至发卡行</text>
+                <line x1="293" y1="234" x2="825" y2="234" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#s20)"/><text x="560" y="229" text-anchor="middle" font-size="10">14~16 返回支付结果 → 17 商户交付商品</text>
+
+                <line x1="293" y1="274" x2="470" y2="274" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#s20)"/><text x="383" y="269" text-anchor="middle" font-size="10.5">18 向卡组织清手续费</text>
+                <line x1="293" y1="298" x2="650" y2="298" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#s20)"/><text x="473" y="293" text-anchor="middle" font-size="10.5">19 给收单清算资金</text>
+                <line x1="653" y1="298" x2="825" y2="298" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#s20)"/><text x="742" y="293" text-anchor="middle" font-size="10.5">20 给商户结算资金</text>
+              </svg></div>
+              <figcaption><span>图 3-3　发卡、充值、消费与清算 20 步交互时序</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <h3 id="s3-3">3.3 透支、冲正与异常</h3>
+        <p>系统原则上不允许虚拟卡透支，但以下五种实际业务场景会导致卡余额变负：</p>
+        <ul>
+          <li>删卡退回余额后，卡商延迟推送了新交易。</li>
+          <li>顶格消费：例如卡余额 30 USD 且消费 30 USD，额外产生的小额交易费或跨境手续费会把余额扣成负数。</li>
+          <li>汇率波动：例如美元卡消费欧元，Pending 授权时折合 50 USD，Completed 清算时汇率变动为 51 USD。</li>
+          <li>超额消费：部分消费记录良好的卡片会被上游允许超额放行。</li>
+          <li>平台向用户扣收手续费导致卡片余额不足。</li>
+        </ul>
+        <p>当卡片在 Nobe 侧的余额小于 0 时，系统会立刻冻结卡片，并在租户钱包中冻结等额透支金额。冻结期间如果该卡收到新退款补平了欠款，卡片解冻并释放冻结额；如果冻结满 15 天仍未补平，系统会从用户钱包扣除透支金额冲正卡片、删除该卡，并解冻租户钱包里的对应金额（若用户钱包也随之透支，可配置钱包自动冲正策略）。此外，日常还需留意两类系统异常：卡内外（Nobe 侧与卡商侧）余额不一致，以及交易已变为 <code>Expired</code> 后又延迟收到 <code>Completed</code>。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 940 315" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1e40af"/></marker></defs>
+            <rect x="8" y="8" width="924" height="62" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+            <rect x="8" y="8" width="60" height="62" rx="8" fill="#0d9488"/><text x="38" y="36" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">用户</text><text x="38" y="52" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">钱包</text>
+            <rect x="8" y="78" width="924" height="162" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+            <rect x="8" y="78" width="60" height="162" rx="8" fill="#2563eb"/><text x="38" y="163" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">卡片</text>
+            <rect x="8" y="248" width="924" height="60" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
+            <rect x="8" y="248" width="60" height="60" rx="8" fill="#7c3aed"/><text x="38" y="275" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">租户</text><text x="38" y="291" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">钱包</text>
+
+            <rect x="82" y="92" width="96" height="30" rx="5" fill="#1d4ed8"/><text x="130" y="111" text-anchor="middle" fill="#fff" font-size="11">已透支冻结卡</text>
+            <rect x="200" y="92" width="84" height="30" rx="5" fill="#fff" stroke="#2563eb"/><text x="242" y="111" text-anchor="middle" font-size="11">新卡交易</text>
+            <polygon points="348,88 398,107 348,126 298,107" fill="#fef3c7" stroke="#d97706"/><text x="348" y="110" text-anchor="middle" font-size="10.5" fill="#92400e">扣款/收入?</text>
+
+            <rect x="430" y="92" width="88" height="30" rx="5" fill="#fee2e2" stroke="#e11d48"/><text x="474" y="111" text-anchor="middle" font-size="11" fill="#9f1239">保持冻结</text>
+            <polygon points="348,140 402,158 348,176 294,158" fill="#fef3c7" stroke="#d97706"/><text x="348" y="161" text-anchor="middle" font-size="10">Nobe余额&lt;0?</text>
+            <rect x="430" y="143" width="88" height="28" rx="5" fill="#fee2e2" stroke="#e11d48"/><text x="474" y="161" text-anchor="middle" font-size="11" fill="#9f1239">保持冻结</text>
+            <rect x="540" y="164" width="82" height="28" rx="5" fill="#d1fae5" stroke="#059669"/><text x="581" y="182" text-anchor="middle" font-size="11" fill="#065f46" font-weight="700">卡片解冻</text>
+
+            <rect x="82" y="196" width="96" height="30" rx="5" fill="#0284c7"/><text x="130" y="215" text-anchor="middle" fill="#fff" font-size="11">正常卡片</text>
+            <rect x="200" y="196" width="84" height="30" rx="5" fill="#fff" stroke="#2563eb"/><text x="242" y="215" text-anchor="middle" font-size="11">卡交易</text>
+            <polygon points="348,192 402,211 348,230 294,211" fill="#fef3c7" stroke="#d97706"/><text x="348" y="214" text-anchor="middle" font-size="10">Nobe余额&lt;0?</text>
+            <rect x="430" y="196" width="88" height="30" rx="5" fill="#fee2e2" stroke="#e11d48"/><text x="474" y="215" text-anchor="middle" font-size="11" fill="#9f1239" font-weight="700">卡片冻结</text>
+
+            <polygon points="695,126 756,148 695,170 634,148" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/><text x="695" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">已冻结15天?</text>
+            <rect x="785" y="133" width="110" height="30" rx="5" fill="#fff" stroke="#64748b"/><text x="840" y="152" text-anchor="middle" font-size="11">否 → 保持冻结</text>
+            <rect x="785" y="92" width="110" height="30" rx="5" fill="#e11d48"/><text x="840" y="111" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">删除卡片</text>
+
+            <rect x="650" y="22" width="175" height="36" rx="6" fill="#0d9488"/><text x="737" y="44" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">扣除透支金额 · 冲正卡片</text>
+            <rect x="836" y="22" width="88" height="36" rx="6" fill="#fff" stroke="#0d9488" stroke-dasharray="3 2"/><text x="880" y="38" text-anchor="middle" font-size="9.5" fill="#0f766e">用户钱包透支</text><text x="880" y="51" text-anchor="middle" font-size="9.5" fill="#0f766e">自动冲正策略</text>
+
+            <rect x="305" y="262" width="102" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed"/><text x="356" y="282" text-anchor="middle" font-size="10.5" fill="#5b21b6">冻结透支金额</text>
+            <rect x="418" y="262" width="102" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed"/><text x="469" y="282" text-anchor="middle" font-size="10.5" fill="#5b21b6">冻结扣款金额</text>
+            <rect x="530" y="262" width="102" height="32" rx="5" fill="#d1fae5" stroke="#059669"/><text x="581" y="282" text-anchor="middle" font-size="10.5" fill="#065f46">解冻收入/扣款</text>
+            <rect x="712" y="262" width="112" height="32" rx="5" fill="#d1fae5" stroke="#059669"/><text x="768" y="282" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">解冻透支金额</text>
+
+            <line x1="178" y1="107" x2="198" y2="107" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/>
+            <line x1="284" y1="107" x2="296" y2="107" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/>
+            <line x1="398" y1="107" x2="427" y2="107" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/><text x="412" y="102" text-anchor="middle" font-size="9.5">扣款</text>
+            <line x1="348" y1="126" x2="348" y2="138" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/><text x="364" y="135" font-size="9.5">收入</text>
+            <line x1="402" y1="158" x2="427" y2="158" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/><text x="414" y="153" font-size="9.5">是</text>
+            <path d="M348,176 V183 H537" fill="none" stroke="#059669" stroke-width="1.3" marker-end="url(#a4)"/><text x="455" y="180" font-size="9.5" fill="#047857">否(已补平)</text>
+            <line x1="178" y1="211" x2="198" y2="211" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/>
+            <line x1="284" y1="211" x2="292" y2="211" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/>
+            <line x1="402" y1="211" x2="427" y2="211" stroke="#1e40af" stroke-width="1.3" marker-end="url(#a4)"/><text x="414" y="206" font-size="9.5">是</text>
+            <text x="348" y="238" text-anchor="middle" font-size="9.5" fill="#64748b">否 → 不作操作</text>
+            <path d="M518,107 H610 V148 H631 M518,158 H610 M518,211 H610 V148" fill="none" stroke="#1e40af" stroke-width="1.3"/>
+            <line x1="756" y1="148" x2="782" y2="148" stroke="#64748b" stroke-width="1.3" marker-end="url(#a4)"/>
+            <path d="M695,126 V58" fill="none" stroke="#0d9488" stroke-width="1.6" marker-end="url(#a4)"/><text x="684" y="88" font-size="10" font-weight="700" fill="#0f766e">是</text>
+            <path d="M775,58 V107 H782" fill="none" stroke="#e11d48" stroke-width="1.4" marker-end="url(#a4)"/>
+            <line x1="768" y1="58" x2="768" y2="259" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#a4)"/>
+            <line x1="474" y1="226" x2="356" y2="260" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#a4)"/>
+            <line x1="474" y1="122" x2="474" y2="259" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#a4)"/>
+            <line x1="581" y1="192" x2="581" y2="259" stroke="#059669" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#a4)"/>
+          </svg></div>
+          <figcaption><span>图 3-4　透支冻结与 15 天自动冲正流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <h3 id="s3-4">3.4 事后争议处理（Chargeback）</h3>
+        <p>交易清算完成后，如果持卡人提出未授权盗刷或商品未收到等异议，发卡主体与卡组织会按七个阶段依次处理。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>阶段</th><th>状态</th><th>触发条件</th><th>处理规则</th><th>时限</th></tr></thead>
+            <tbody>
+              <tr><td>1. 争议发起</td><td>持卡人申诉</td><td>持卡人提出未授权交易、未收到货等异议</td><td>欺诈类案件需在 24 小时内冻结争议金额</td><td>账单日起 120 天内</td></tr>
+              <tr><td>2. 初步审核</td><td>预审分类</td><td>区分欺诈类（盗刷）与非欺诈类（贸易纠纷）</td><td>欺诈转风控部门；非欺诈通知卡组和收单机构</td><td>1–3 个工作日</td></tr>
+              <tr><td>3. 商户响应</td><td>争议转递</td><td>经 Visa/Mastercard 向商户发起调单请求</td><td>商户需提供物流签收、交易授权等证据</td><td>收单 7 日内转达</td></tr>
+              <tr><td>4. 证据评估</td><td>结果判定</td><td>发卡行审核商户提交的举证材料</td><td>证据充足则驳回争议，不足则执行扣款</td><td>商户举证期 20 天</td></tr>
+              <tr><td>5. 纠纷升级</td><td>再请款</td><td>商户对结果不满并补充新证据</td><td>进入卡组织仲裁，败诉方承担约 500–1000 美元仲裁费</td><td>30 天内申请</td></tr>
+              <tr><td>6. 终局裁决</td><td>卡组织仲裁</td><td>卡组织依据《商户争议解决手册》终裁</td><td>结果强制生效，资金按裁决方向调整</td><td>通常 45–60 天</td></tr>
+              <tr><td>7. 后续处理</td><td>结算与归档</td><td>执行退款或恢复交易</td><td>争议数据录入风控系统，影响商户拒付率评分</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ch-nav"><a href="#ch2">← 上一章：核心概念与资金流转</a><a href="#ch4">下一章：风控、运营与多租户 →</a></div>
+      </section>
+
+      <!-- 第四章 -->
+      <section class="chapter" id="ch4">
+        <div class="chapter-label">第四章</div>
+        <h2>风控、运营与多租户</h2>
+
+        <h3 id="s4-1">4.1 双层风控系统</h3>
+        <p>风控覆盖两个维度：<strong>卡交易风控</strong>（监控单卡交易数据）和<strong>用户风控</strong>（监控注册、登录、充值、开删卡等操作行为）。系统先通过 SQL 指标配置和 MCC、交易场景、失败原因的数据清洗整理底表（未匹配到的进入待人工补录列表），再按“与/或”组合条件为用户和卡片打标签，最后触发自动处置并将所有记录归入风控历史。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 940 365" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
+            <rect x="14" y="12" width="185" height="66" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="106" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">SQL 指标配置</text>
+            <text x="106" y="54" text-anchor="middle" font-size="10.5" fill="#334155">统计数值通过 SQL 预处理</text>
+
+            <rect x="215" y="12" width="320" height="66" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="375" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">MCC / 交易场景 / 失败原因数据清洗</text>
+            <text x="375" y="54" text-anchor="middle" font-size="10.5" fill="#334155">匹配已知 MCC 与场景，区分已知与未知场景</text>
+
+            <rect x="575" y="12" width="350" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+            <text x="750" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">未匹配交易列表</text>
+            <text x="750" y="56" text-anchor="middle" font-size="11" fill="#78350f">未匹配 MCC ｜ 未匹配交易场景 ｜ 未匹配失败原因</text>
+            <line x1="535" y1="45" x2="572" y2="45" stroke="#d97706" stroke-width="1.5" marker-end="url(#ar)"/>
+
+            <rect x="14" y="102" width="690" height="134" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+            <text x="359" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d28d9">标签规则模型（多条件 AND/OR 组合）</text>
+
+            <rect x="28" y="132" width="322" height="92" rx="8" fill="#fff" stroke="#a78bfa"/>
+            <text x="189" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">用户标签规则</text>
+            <text x="38" y="168" font-size="10.5" fill="#334155">• <tspan font-weight="700">用户属性</tspan>：会员等级、注册时间</text>
+            <text x="38" y="184" font-size="10.5" fill="#334155">• <tspan font-weight="700">充值与卡片行为</tspan>：总充值额、开卡/删卡数、卡充值</text>
+            <text x="38" y="200" font-size="10.5" fill="#334155">• <tspan font-weight="700">交易统计</tspan>：消费额/笔数、拒付率/数、退款率/数/金额率</text>
+            <text x="38" y="216" font-size="10.5" fill="#6d28d9">→ 命中后为用户打标签</text>
+
+            <rect x="366" y="132" width="324" height="92" rx="8" fill="#fff" stroke="#a78bfa"/>
+            <text x="528" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">卡标签规则</text>
+            <text x="376" y="168" font-size="10.5" fill="#334155">• <tspan font-weight="700">交易行为</tspan>：授权/交易金额、币种、卡段、</text>
+            <text x="384" y="184" font-size="10.5" fill="#334155">商户风险/类型、场景名称/风险、失败原因及类型</text>
+            <text x="376" y="200" font-size="10.5" fill="#334155">• <tspan font-weight="700">卡交易统计</tspan>：单卡拒付率</text>
+            <text x="376" y="216" font-size="10.5" fill="#6d28d9">→ 命中后为卡片或用户打标签</text>
+
+            <rect x="14" y="258" width="690" height="94" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+            <text x="359" y="278" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">处理规则集（命中标签后执行）</text>
+
+            <rect x="28" y="288" width="322" height="52" rx="8" fill="#fff" stroke="#34d399"/>
+            <text x="189" y="306" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">用户处理规则</text>
+            <text x="189" y="326" text-anchor="middle" font-size="11" fill="#334155">消息通知 / 消息模板 ｜ 禁用用户及名下所有卡 ｜ 罚款</text>
+
+            <rect x="366" y="288" width="324" height="52" rx="8" fill="#fff" stroke="#34d399"/>
+            <text x="528" y="306" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">卡处理规则</text>
+            <text x="528" y="326" text-anchor="middle" font-size="11" fill="#334155">消息通知 ｜ 冻结卡 ｜ 删除卡 ｜ 禁用户及全卡 ｜ 罚款</text>
+
+            <rect x="742" y="102" width="184" height="250" rx="10" fill="#fff1f2" stroke="#fda4af"/>
+            <text x="834" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#be123c">风控历史记录</text>
+            <rect x="762" y="156" width="144" height="44" rx="8" fill="#fff" stroke="#f43f5e"/><text x="834" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">风控用户</text>
+            <rect x="762" y="218" width="144" height="44" rx="8" fill="#fff" stroke="#f43f5e"/><text x="834" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">风控卡片</text>
+            <text x="834" y="294" text-anchor="middle" font-size="10.5" fill="#881337">中标记录与处理结果</text>
+            <text x="834" y="312" text-anchor="middle" font-size="10.5" fill="#881337">统一归档留痕</text>
+
+            <line x1="106" y1="78" x2="106" y2="99" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+            <line x1="375" y1="78" x2="375" y2="99" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+            <line x1="359" y1="236" x2="359" y2="255" stroke="#059669" stroke-width="1.8" marker-end="url(#ar)"/>
+            <line x1="704" y1="170" x2="739" y2="170" stroke="#e11d48" stroke-width="1.6" marker-end="url(#ar)"/>
+            <line x1="704" y1="305" x2="739" y2="305" stroke="#e11d48" stroke-width="1.6" marker-end="url(#ar)"/>
+          </svg></div>
+          <figcaption><span>图 4-1　风控系统架构</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <h3 id="s4-2">4.2 准入、KYC 与会员运营</h3>
+        <p>用户进入平台后的准入与日常运营，主要包含四块业务：</p>
+        <ul>
+          <li><strong>注册与登录</strong>：支持用户名+密码、手机号+验证码、邮箱+验证码三种方式。注册环节引入邀请码验证（控制用户质量与私域流量）和唯一性校验；登录环节在校验密码或验证码后，如用户启用了多因素认证（MFA），还需完成 MFA 二次校验。</li>
+          <li><strong>KYC 实名认证</strong>：Know Your Customer，用来防范反洗钱、身份盗窃和金融诈骗。用户提交信息后，平台调用第三方 KYC 渠道拿到一次性认证链接并生成二维码，用户扫码完成实名，渠道再将结果回调给平台。</li>
+          <li><strong>会员套餐</strong>：把一组卡段、费率规则和权限角色打包销售。等级越高，可用卡段越多、手续费越低、套餐价格越高。配置优先级遵循<strong>用户高于租户</strong>（便于为大客户做个性化定价）。未购套餐时为默认等级 0，可升至个人版、专业版或旗舰版，只允许升级不允许降级，原套餐未用完的费用可按规则退回钱包。</li>
+          <li><strong>代理、优惠券、工单与客服</strong>：平台支持代理角色与邀请返利机制拓展客户；运营配置并上线优惠券模板后，既可经站外文案投放领取，也可在 C 端直接兑换核销；工单系统用来记录和追查用户问题，并借数据发现流程短板；外部客服系统负责线上实时答疑。</li>
+        </ul>
+
+        <div class="tabs" data-tabs="ops">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-target="ops0">注册与登录流程</button>
+            <button class="tab-btn" data-target="ops1">KYC 认证时序</button>
+            <button class="tab-btn" data-target="ops2">会员套餐升级流程</button>
+            <button class="tab-btn" data-target="ops3">优惠券应用流程</button>
+          </div>
+          <div class="tab-panel active" id="ops0">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 880 245" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="alg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <!-- Register -->
+                <rect x="10" y="10" width="860" height="106" rx="8" fill="#eff6ff" fill-opacity=".45" stroke="#bfdbfe"/>
+                <text x="24" y="30" font-size="12" font-weight="700" fill="#1d4ed8">注册流程（邀请码控私域质量）</text>
+                <rect x="24" y="42" width="168" height="58" rx="6" fill="#fff" stroke="#93c5fd"/>
+                <text x="108" y="59" text-anchor="middle" font-size="10.5" fill="#1e3a8a">用户名 + 密码</text>
+                <text x="108" y="75" text-anchor="middle" font-size="10.5" fill="#1e3a8a">手机号 + 验证码</text>
+                <text x="108" y="91" text-anchor="middle" font-size="10.5" fill="#1e3a8a">邮箱 + 验证码</text>
+                <polygon points="300,40 364,71 300,102 236,71" fill="#fef3c7" stroke="#d97706"/>
+                <text x="300" y="75" text-anchor="middle" font-size="10.5" fill="#92400e">邀请码验证</text>
+                <polygon points="494,40 558,71 494,102 430,71" fill="#fef3c7" stroke="#d97706"/>
+                <text x="494" y="75" text-anchor="middle" font-size="10.5" fill="#92400e">唯一性验证</text>
+                <rect x="625" y="53" width="104" height="36" rx="6" fill="#059669"/><text x="677" y="75" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">注册成功</text>
+                <rect x="752" y="53" width="102" height="36" rx="6" fill="#fee2e2" stroke="#e11d48"/><text x="803" y="75" text-anchor="middle" fill="#9f1239" font-size="11.5" font-weight="600">不通过：失败</text>
+                <line x1="192" y1="71" x2="233" y2="71" stroke="#334155" stroke-width="1.3" marker-end="url(#alg)"/>
+                <line x1="364" y1="71" x2="427" y2="71" stroke="#059669" stroke-width="1.3" marker-end="url(#alg)"/><text x="396" y="65" text-anchor="middle" font-size="10" fill="#047857">通过</text>
+                <line x1="558" y1="71" x2="622" y2="71" stroke="#059669" stroke-width="1.3" marker-end="url(#alg)"/><text x="590" y="65" text-anchor="middle" font-size="10" fill="#047857">通过</text>
+
+                <!-- Login -->
+                <rect x="10" y="128" width="860" height="106" rx="8" fill="#f0fdfa" fill-opacity=".5" stroke="#99f6e4"/>
+                <text x="24" y="148" font-size="12" font-weight="700" fill="#0f766e">登录流程（支持多因素认证 MFA）</text>
+                <rect x="24" y="160" width="168" height="58" rx="6" fill="#fff" stroke="#5eead4"/>
+                <text x="108" y="177" text-anchor="middle" font-size="10.5" fill="#0f766e">用户名 + 密码</text>
+                <text x="108" y="193" text-anchor="middle" font-size="10.5" fill="#0f766e">手机号 + 验证码</text>
+                <text x="108" y="209" text-anchor="middle" font-size="10.5" fill="#0f766e">邮箱 + 验证码</text>
+                <polygon points="300,158 370,189 300,220 230,189" fill="#fef3c7" stroke="#d97706"/>
+                <text x="300" y="186" text-anchor="middle" font-size="10" fill="#92400e">密码 OR</text>
+                <text x="300" y="199" text-anchor="middle" font-size="10" fill="#92400e">验证码验证</text>
+                <polygon points="494,158 558,189 494,220 430,189" fill="#dbeafe" stroke="#2563eb"/>
+                <text x="494" y="193" text-anchor="middle" font-size="10.5" fill="#1d4ed8" font-weight="600">MFA 验证</text>
+                <rect x="625" y="171" width="104" height="36" rx="6" fill="#059669"/><text x="677" y="193" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">登录成功</text>
+                <rect x="752" y="171" width="102" height="36" rx="6" fill="#fee2e2" stroke="#e11d48"/><text x="803" y="193" text-anchor="middle" fill="#9f1239" font-size="11.5" font-weight="600">不通过：失败</text>
+                <line x1="192" y1="189" x2="227" y2="189" stroke="#334155" stroke-width="1.3" marker-end="url(#alg)"/>
+                <line x1="370" y1="189" x2="427" y2="189" stroke="#059669" stroke-width="1.3" marker-end="url(#alg)"/><text x="398" y="183" text-anchor="middle" font-size="10" fill="#047857">通过</text>
+                <line x1="558" y1="189" x2="622" y2="189" stroke="#059669" stroke-width="1.3" marker-end="url(#alg)"/><text x="590" y="183" text-anchor="middle" font-size="10" fill="#047857">通过</text>
+                <path d="M300,158 V142 H677 V168" fill="none" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#alg)"/>
+                <text x="494" y="139" text-anchor="middle" font-size="10" fill="#047857">未启用 MFA 时直接登录成功</text>
+              </svg></div>
+              <figcaption><span>图 4-2　用户注册与登录鉴权流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+          <div class="tab-panel" id="ops1">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <rect x="60" y="8" width="120" height="30" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="120" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">用户</text>
+                <rect x="370" y="8" width="120" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="430" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Nobe 平台</text>
+                <rect x="670" y="8" width="130" height="30" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="735" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">KYC 认证渠道</text>
+                <line x1="120" y1="38" x2="120" y2="215" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="430" y1="38" x2="430" y2="215" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="735" y1="38" x2="735" y2="215" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <line x1="120" y1="62" x2="427" y2="62" stroke="#334155" stroke-width="1.4" marker-end="url(#ak)"/><text x="275" y="56" text-anchor="middle" font-size="11">1. 注册成功 → 提交 KYC 信息</text>
+                <line x1="430" y1="88" x2="732" y2="88" stroke="#0d9488" stroke-width="1.4" marker-end="url(#ak)"/><text x="582" y="82" text-anchor="middle" font-size="11">2. 创建申请记录 → 提交认证请求</text>
+                <line x1="735" y1="114" x2="433" y2="114" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#ak)"/><text x="582" y="108" text-anchor="middle" font-size="11">3. 返回一次性认证地址</text>
+                <line x1="430" y1="140" x2="123" y2="140" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#ak)"/><text x="275" y="134" text-anchor="middle" font-size="11">4. 生成二维码 → 用户扫码完成实名认证</text>
+                <line x1="735" y1="172" x2="433" y2="172" stroke="#059669" stroke-width="1.5" marker-end="url(#ak)"/><text x="582" y="166" text-anchor="middle" font-size="11" fill="#047857" font-weight="600">5. 回调通知认证结果</text>
+                <line x1="430" y1="198" x2="123" y2="198" stroke="#059669" stroke-width="1.5" marker-end="url(#ak)"/><text x="275" y="192" text-anchor="middle" font-size="11" fill="#047857" font-weight="600">6. 处理结果并通知用户</text>
+              </svg></div>
+              <figcaption><span>图 4-3　KYC 扫码实名认证时序</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+          <div class="tab-panel" id="ops2">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 880 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <rect x="12" y="28" width="136" height="54" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+                <text x="80" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">选择新套餐提交</text>
+                <text x="80" y="69" text-anchor="middle" font-size="10" fill="#475569">默认0→个人/专业/旗舰</text>
+                <polygon points="245,22 315,55 245,88 175,55" fill="#fef3c7" stroke="#d97706"/>
+                <text x="245" y="52" text-anchor="middle" font-size="10.5" fill="#92400e">新等级 &gt;</text>
+                <text x="245" y="66" text-anchor="middle" font-size="10.5" fill="#92400e">原等级?</text>
+                <rect x="182" y="108" width="126" height="30" rx="6" fill="#fee2e2" stroke="#e11d48"/><text x="245" y="127" text-anchor="middle" font-size="11" font-weight="700" fill="#9f1239">否：不允许降级</text>
+                <rect x="348" y="36" width="96" height="38" rx="7" fill="#fff" stroke="#64748b"/><text x="396" y="59" text-anchor="middle" font-size="11.5">计算升级费用</text>
+                <polygon points="555,22 630,55 555,88 480,55" fill="#fef3c7" stroke="#d97706"/>
+                <text x="555" y="52" text-anchor="middle" font-size="10" fill="#92400e">原套餐未用完</text>
+                <text x="555" y="66" text-anchor="middle" font-size="10" fill="#92400e">是否退费?</text>
+                <rect x="665" y="18" width="96" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="713" y="39" text-anchor="middle" font-size="11" fill="#0f766e">是 → 退回钱包</text>
+                <rect x="665" y="66" width="96" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="713" y="87" text-anchor="middle" font-size="11" fill="#475569">否 → 不退费</text>
+                <rect x="786" y="38" width="82" height="38" rx="8" fill="#059669"/><text x="827" y="61" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">升级完成</text>
+                <line x1="148" y1="55" x2="172" y2="55" stroke="#334155" stroke-width="1.4" marker-end="url(#am)"/>
+                <line x1="245" y1="88" x2="245" y2="105" stroke="#e11d48" stroke-width="1.4" marker-end="url(#am)"/>
+                <line x1="315" y1="55" x2="345" y2="55" stroke="#059669" stroke-width="1.4" marker-end="url(#am)"/><text x="328" y="49" font-size="10" fill="#047857">是</text>
+                <line x1="444" y1="55" x2="477" y2="55" stroke="#334155" stroke-width="1.4" marker-end="url(#am)"/>
+                <path d="M630,55 H646 V35 H662 M646,55 V83 H662" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#am)"/>
+                <path d="M761,35 H773 V57 H783 M761,83 H773 V57" fill="none" stroke="#059669" stroke-width="1.4" marker-end="url(#am)"/>
+              </svg></div>
+              <figcaption><span>图 4-4　会员套餐升级校验流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+          <div class="tab-panel" id="ops3">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
+                <rect x="10" y="10" width="270" height="135" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="145" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">租户运营</text>
+                <rect x="295" y="10" width="290" height="135" rx="8" fill="#fffbeb" stroke="#fcd34d"/><text x="440" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">站外投放</text>
+                <rect x="600" y="10" width="270" height="135" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/><text x="735" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">C 端用户</text>
+                <rect x="26" y="42" width="110" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="81" y="62" text-anchor="middle" font-size="11">新增优惠券模板</text>
+                <rect x="154" y="42" width="110" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="209" y="62" text-anchor="middle" font-size="11">上线模板</text>
+                <rect x="26" y="96" width="110" height="32" rx="5" fill="#f1f5f9" stroke="#64748b"/><text x="81" y="116" text-anchor="middle" font-size="11">活动过期</text>
+                <rect x="154" y="96" width="110" height="32" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="209" y="116" text-anchor="middle" font-size="11" font-weight="700">优惠券核销</text>
+                <rect x="308" y="68" width="80" height="34" rx="5" fill="#fff" stroke="#d97706"/><text x="348" y="89" text-anchor="middle" font-size="10.5">文案制作</text>
+                <rect x="400" y="68" width="80" height="34" rx="5" fill="#fff" stroke="#d97706"/><text x="440" y="89" text-anchor="middle" font-size="10.5">渠道投放</text>
+                <rect x="492" y="68" width="80" height="34" rx="5" fill="#fff" stroke="#d97706"/><text x="532" y="89" text-anchor="middle" font-size="10.5">会员领取</text>
+                <rect x="655" y="42" width="160" height="32" rx="5" fill="#fff" stroke="#059669"/><text x="735" y="62" text-anchor="middle" font-size="11">站内直接领取 / 兑换</text>
+                <rect x="655" y="96" width="160" height="32" rx="5" fill="#d1fae5" stroke="#059669"/><text x="735" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">下单时使用优惠券</text>
+                <line x1="136" y1="58" x2="151" y2="58" stroke="#334155" stroke-width="1.3" marker-end="url(#ac)"/>
+                <line x1="264" y1="58" x2="652" y2="58" stroke="#059669" stroke-width="1.3" marker-end="url(#ac)"/>
+                <path d="M209,74 V85 H305" fill="none" stroke="#d97706" stroke-width="1.3" marker-end="url(#ac)"/>
+                <line x1="388" y1="85" x2="397" y2="85" stroke="#d97706" stroke-width="1.3" marker-end="url(#ac)"/>
+                <line x1="480" y1="85" x2="489" y2="85" stroke="#d97706" stroke-width="1.3" marker-end="url(#ac)"/>
+                <path d="M572,85 H630 V112 H652" fill="none" stroke="#059669" stroke-width="1.3" marker-end="url(#ac)"/>
+                <line x1="735" y1="74" x2="735" y2="93" stroke="#059669" stroke-width="1.3" marker-end="url(#ac)"/>
+                <line x1="655" y1="112" x2="267" y2="112" stroke="#2563eb" stroke-width="1.4" marker-end="url(#ac)"/>
+              </svg></div>
+              <figcaption><span>图 4-5　优惠券创建、投放与核销流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <details>
+          <summary>进件审核常见的八类 KYC 资料清单</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>资料类别</th><th>具体要求</th><th>审核要点</th></tr></thead>
+              <tbody>
+                <tr><td><strong>营业执照（对公）</strong></td><td>含统一社会信用代码；个体工商户需税务登记证或经营许可证</td><td>香港公司需补充商业登记证明</td></tr>
+                <tr><td><strong>个人/法人身份证</strong></td><td>人像面及国徽面扫描件；部分机构要求手持合影</td><td>有效期需 ≥ 1 个月</td></tr>
+                <tr><td><strong>受益人信息</strong></td><td>持股 ≥ 25% 股东身份证及股权证明</td><td>若股东为法人，需补营业执照及公司章程</td></tr>
+                <tr><td><strong>地址证明</strong></td><td>公司提供近 90 天水电/银行账单；个人提供法人信用卡账单或租房合同</td><td>须与注册地址一致</td></tr>
+                <tr><td><strong>银行账户信息</strong></td><td>对公账户开户许可证或近 3 个月银行流水</td><td>户名须与营业执照一致；非法人结算需授权书与代理人身份证</td></tr>
+                <tr><td><strong>经营场景证明</strong></td><td>门头照、收银台、店铺内景</td><td>特殊行业（如出租车、彩票店）需补行业许可证</td></tr>
+                <tr><td><strong>授权文件</strong></td><td>非法人操作时提供委托结算授权书（法人签字+公章）</td><td>使用发卡主体提供的模板</td></tr>
+                <tr><td><strong>补充材料</strong></td><td>跨境业务需外汇名录登记证明（非 BC 类）；美国业务填 W8 表格</td><td>部分机构要求动态人脸验证</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <h3 id="s4-3">4.3 多租户与 RBAC 权限</h3>
+        <p><strong>多租户架构</strong>让同一套软件实例同时服务多个合作伙伴或不同客群。平台按租户隔离用户、卡段、会员套餐、收款账号、风控模型、KYC 流程模板、验证码模板、功能配置、前端 UI 与入口域名，允许在一定弹性内定制出一套独立对外开放的系统。</p>
+        <p>权限方面采用 <strong>RBAC（基于角色的访问控制）</strong>。底层模型由<strong>角色绑定</strong>（RoleBinding / ClusterRoleBinding）将<strong>主体</strong>（User、Group、ServiceAccounts）与<strong>角色</strong>（Role / ClusterRole）关联，再通过角色下的<strong>规则</strong>（Rule）定义对各类系统资源的精细操作（如 <code>get</code>、<code>list</code>、<code>watch</code>、<code>create</code>、<code>delete</code>）。业务账号分为两类：面向自然人的<strong>真实用户</strong>（会员、代理、租户、运营），以及归属在真实用户下的<strong>虚拟用户</strong>（服务账号，用于 API 调用认证与 Open API 计费），按角色控制 API、菜单与功能权限。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 920 235" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs><marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
+            <rect x="12" y="12" width="420" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="222" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1. 多租户资源隔离</text>
+            <rect x="26" y="46" width="392" height="78" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="40" y="65" font-size="11.5" font-weight="700" fill="#1d4ed8">租户 A（独立入口域名与 UI 定制）</text>
+            <text x="40" y="86" font-size="10.5" fill="#334155">隔离资源：用户 ｜ 卡段 ｜ 会员套餐 ｜ 收款账号 ｜ 风控模型</text>
+            <text x="40" y="106" font-size="10.5" fill="#334155">独立配置：KYC 流程模板 ｜ 验证码模板 ｜ 功能配置</text>
+
+            <rect x="26" y="134" width="392" height="74" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+            <text x="40" y="153" font-size="11.5" font-weight="700" fill="#0f766e">租户 B（数据与策略完全隔离）</text>
+            <text x="40" y="174" font-size="10.5" fill="#334155">隔离资源：用户 ｜ 卡段 ｜ 会员套餐 ｜ 收款账号 ｜ 风控模型</text>
+            <text x="40" y="194" font-size="10.5" fill="#334155">独立配置：KYC 流程模板 ｜ 验证码模板 ｜ 功能配置</text>
+
+            <rect x="454" y="12" width="454" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="681" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">2. 账号类型与 RBAC 权限流转</text>
+
+            <rect x="468" y="54" width="84" height="58" rx="7" fill="#fffbeb" stroke="#d97706"/>
+            <text x="510" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">虚拟用户</text>
+            <text x="510" y="96" text-anchor="middle" font-size="9.5" fill="#92400e">服务账号/API</text>
+            <rect x="468" y="136" width="84" height="68" rx="7" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="510" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">真实用户</text>
+            <text x="510" y="182" text-anchor="middle" font-size="9.5" fill="#1e40af">会员/租户/运营</text>
+            <line x1="510" y1="112" x2="510" y2="133" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#ap)"/>
+            <text x="526" y="126" font-size="9" fill="#64748b">归属</text>
+
+            <rect x="578" y="52" width="86" height="40" rx="6" fill="#fff" stroke="#94a3b8"/><text x="621" y="76" text-anchor="middle" font-size="11">会员端</text>
+            <rect x="578" y="106" width="86" height="40" rx="6" fill="#fff" stroke="#94a3b8"/><text x="621" y="130" text-anchor="middle" font-size="11">租户端</text>
+            <rect x="578" y="160" width="86" height="40" rx="6" fill="#fff" stroke="#94a3b8"/><text x="621" y="184" text-anchor="middle" font-size="11">运营端</text>
+
+            <rect x="692" y="52" width="76" height="148" rx="8" fill="#7c3aed"/>
+            <text x="730" y="114" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">RBAC</text>
+            <text x="730" y="132" text-anchor="middle" fill="#ede9fe" font-size="10.5">角色绑定</text>
+            <text x="730" y="148" text-anchor="middle" fill="#ede9fe" font-size="10.5">规则鉴权</text>
+
+            <rect x="794" y="52" width="100" height="148" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+            <text x="844" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">系统资源</text>
+            <text x="844" y="96" text-anchor="middle" font-size="10.5" fill="#065f46">• API 接口</text>
+            <text x="844" y="116" text-anchor="middle" font-size="10.5" fill="#065f46">• 菜单与功能</text>
+            <text x="844" y="138" text-anchor="middle" font-size="10.5" fill="#065f46">• 会员/运营管理</text>
+            <text x="844" y="158" text-anchor="middle" font-size="10.5" fill="#065f46">• 虚拟卡与钱包</text>
+            <text x="844" y="178" text-anchor="middle" font-size="10" fill="#047857">读写删改操作</text>
+
+            <line x1="552" y1="72" x2="575" y2="72" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="552" y1="126" x2="575" y2="126" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="552" y1="180" x2="575" y2="180" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="664" y1="72" x2="689" y2="72" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="664" y1="126" x2="689" y2="126" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="664" y1="180" x2="689" y2="180" stroke="#475569" stroke-width="1.3" marker-end="url(#ap)"/>
+            <line x1="768" y1="126" x2="791" y2="126" stroke="#059669" stroke-width="1.6" marker-end="url(#ap)"/>
+          </svg></div>
+          <figcaption><span>图 4-6　多租户隔离模型与 RBAC 权限结构</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <div class="ch-nav"><a href="#ch3">← 上一章：开卡、交易与异常处理</a><a href="#ch5">下一章：系统架构、原型与接口 →</a></div>
+      </section>
+
+      <!-- 第五章 -->
+      <section class="chapter" id="ch5">
+        <div class="chapter-label">第五章</div>
+        <h2>系统架构、原型与接口</h2>
+
+        <h3 id="s5-1">5.1 系统与部署架构</h3>
+        <p>从产品能力、核心服务、多卡商适配到生产云部署，VCC 系统的工程实现可以拆成四个视图查看。</p>
+
+        <div class="tabs" data-tabs="arch">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-target="arch1">三层产品架构</button>
+            <button class="tab-btn" data-target="arch2">七大业务模块架构</button>
+            <button class="tab-btn" data-target="arch3">Nobe 架构与 SDK 适配</button>
+            <button class="tab-btn" data-target="arch4">云部署与基础服务</button>
+          </div>
+
+          <div class="tab-panel active" id="arch1">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <rect x="12" y="10" width="876" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+                <text x="26" y="40" font-size="12.5" font-weight="700" fill="#1d4ed8">应用层</text>
+                <g font-size="11.5" fill="#1e3a8a" text-anchor="middle">
+                  <rect x="92" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="144" y="40">电商缴费</text>
+                  <rect x="206" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="258" y="40">广告投放</text>
+                  <rect x="320" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="372" y="40">数字订阅</text>
+                  <rect x="434" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="486" y="40">海淘购物</text>
+                  <rect x="548" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="600" y="40">游戏充值</text>
+                  <rect x="662" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="714" y="40">差旅服务</text>
+                  <rect x="776" y="20" width="100" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="826" y="40">开发服务</text>
+                </g>
+                <rect x="12" y="74" width="876" height="118" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+                <text x="26" y="138" font-size="12.5" font-weight="700" fill="#0f766e">功能层</text>
+                <g font-size="11" fill="#0f766e" text-anchor="middle">
+                  <rect x="92" y="84" width="784" height="22" rx="4" fill="#fff" stroke="#99f6e4"/><text x="484" y="99">账户新建 ｜ 余额管理 ｜ 卡片新建 ｜ 卡片管理 ｜ 冻结解冻 ｜ 密码管理 ｜ 账户验证</text>
+                  <rect x="92" y="110" width="784" height="22" rx="4" fill="#fff" stroke="#99f6e4"/><text x="484" y="125">账户充值 ｜ 账户转账 ｜ 开卡记录 ｜ 转入转出 ｜ 消费明细 ｜ 批量操作 ｜ 卡片注销</text>
+                  <rect x="92" y="136" width="784" height="22" rx="4" fill="#fff" stroke="#99f6e4"/><text x="484" y="151">授权明细 ｜ 消费明细 ｜ 资金明细 ｜ 收费明细 ｜ 风控数据 ｜ 卡片管控 ｜ 3DS 管理</text>
+                  <rect x="92" y="162" width="784" height="22" rx="4" fill="#fff" stroke="#99f6e4"/><text x="484" y="177">进件审核 ｜ 卡片查询 ｜ 账单管理 ｜ 结算管理 ｜ 争议管理 ｜ 渠道管理 ｜ 报表管理</text>
+                </g>
+                <rect x="12" y="202" width="876" height="48" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+                <text x="26" y="230" font-size="12.5" font-weight="700" fill="#6d28d9">通道层</text>
+                <g font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">
+                  <rect x="92" y="211" width="122" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="153" y="231">VISA</text>
+                  <rect x="224" y="211" width="122" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="285" y="231">MASTERCARD</text>
+                  <rect x="356" y="211" width="122" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="417" y="231">CITI（花旗）</text>
+                  <rect x="488" y="211" width="122" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="549" y="231">SCB（渣打）</text>
+                  <rect x="620" y="211" width="122" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="681" y="231">Stripe</text>
+                  <rect x="752" y="211" width="124" height="30" rx="5" fill="#fff" stroke="#ddd6fe"/><text x="814" y="231">Rapyd</text>
+                </g>
+              </svg></div>
+              <figcaption><span>图 5-1　VCC 三层产品架构</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="arch2">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
+                <rect x="14" y="14" width="185" height="252" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="106" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">客户端与机构 API</text>
+                <text x="26" y="58" font-size="11" font-weight="700" fill="#1e3a8a">消费者端：</text>
+                <text x="26" y="76" font-size="10.5" fill="#334155">账户管理 / 充值转账</text>
+                <text x="26" y="92" font-size="10.5" fill="#334155">卡片新建 / 卡片管理</text>
+                <text x="26" y="108" font-size="10.5" fill="#334155">明细查询 / 支付设置</text>
+                <line x1="26" y1="122" x2="186" y2="122" stroke="#bfdbfe"/>
+                <text x="26" y="142" font-size="11" font-weight="700" fill="#1e3a8a">机构 API 接入：</text>
+                <text x="26" y="160" font-size="10.5" fill="#334155">创建账户 / 查询余额</text>
+                <text x="26" y="176" font-size="10.5" fill="#334155">创建卡 / 查询卡</text>
+                <text x="26" y="192" font-size="10.5" fill="#334155">充值 / 扣款 / 冻结 / 解冻</text>
+                <text x="26" y="208" font-size="10.5" fill="#334155">授权记录 / 清算记录</text>
+
+                <rect x="230" y="14" width="310" height="62" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+                <text x="385" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">风控系统</text>
+                <text x="385" y="58" text-anchor="middle" font-size="11" fill="#881337">KYC 评估 ｜ 风险评级 ｜ 黑名单</text>
+
+                <rect x="565" y="14" width="320" height="62" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+                <text x="725" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">外汇系统</text>
+                <text x="725" y="58" text-anchor="middle" font-size="11" fill="#78350f">汇率报价 ｜ 外汇交易 ｜ 敞口管理</text>
+
+                <rect x="230" y="102" width="205" height="94" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+                <text x="332" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">发卡核心</text>
+                <text x="332" y="145" text-anchor="middle" font-size="10.5" fill="#334155">卡片管理 ｜ 状态管理</text>
+                <text x="332" y="164" text-anchor="middle" font-size="10.5" fill="#334155">账户管理 ｜ 通道调用</text>
+                <text x="332" y="183" text-anchor="middle" font-size="10.5" fill="#334155">余额管理 ｜ 冻结解冻</text>
+
+                <rect x="460" y="102" width="205" height="94" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+                <text x="562" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">清结算模块</text>
+                <text x="562" y="145" text-anchor="middle" font-size="10.5" fill="#334155">数据归集 ｜ 计算规则</text>
+                <text x="562" y="164" text-anchor="middle" font-size="10.5" fill="#334155">清分任务 ｜ 成本损益</text>
+                <text x="562" y="183" text-anchor="middle" font-size="10.5" fill="#334155">账单对账 ｜ 结算汇总</text>
+
+                <rect x="690" y="102" width="195" height="94" rx="8" fill="#ecfdf5" stroke="#059669"/>
+                <text x="787" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">账务模块</text>
+                <text x="787" y="149" text-anchor="middle" font-size="10.5" fill="#334155">内部户 ｜ 记账管理</text>
+                <text x="787" y="173" text-anchor="middle" font-size="10.5" fill="#334155">凭证管理 ｜ 会计日切</text>
+
+                <rect x="230" y="218" width="655" height="48" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+                <text x="557" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">通道模块</text>
+                <text x="557" y="256" text-anchor="middle" font-size="11" fill="#334155">发卡行通道 ｜ 卡组织通道 ｜ 发卡网关通道 ｜ 付款通道 ｜ 换汇通道</text>
+
+                <line x1="199" y1="148" x2="227" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#ab)"/>
+                <line x1="435" y1="148" x2="457" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#ab)"/>
+                <line x1="665" y1="148" x2="687" y2="148" stroke="#475569" stroke-width="1.5" marker-end="url(#ab)"/>
+                <line x1="332" y1="78" x2="332" y2="99" stroke="#e11d48" stroke-width="1.4" marker-end="url(#ab)"/>
+                <line x1="590" y1="78" x2="590" y2="99" stroke="#d97706" stroke-width="1.4" marker-end="url(#ab)"/>
+                <line x1="332" y1="196" x2="332" y2="215" stroke="#475569" stroke-width="1.4" marker-end="url(#ab)"/>
+                <line x1="562" y1="196" x2="562" y2="215" stroke="#475569" stroke-width="1.4" marker-end="url(#ab)"/>
+                <line x1="787" y1="196" x2="787" y2="215" stroke="#475569" stroke-width="1.4" marker-end="url(#ab)"/>
+              </svg></div>
+              <figcaption><span>图 5-2　VCC 系统业务架构</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="arch3">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="asdk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
+                <!-- Left 6 horizontal layers -->
+                <rect x="12" y="10" width="730" height="54" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+                <text x="24" y="29" font-size="11.5" font-weight="700" fill="#1d4ed8">VCC 交易</text>
+                <text x="24" y="49" font-size="10.5" fill="#334155">卡商 WebHook 适配（Pending / Completed / Decline / Reversed / Expired）｜ WebHook 异常处理 ｜ 支付 ｜ 退款</text>
+
+                <rect x="12" y="72" width="730" height="56" rx="7" fill="#f0fdfa" stroke="#5eead4"/>
+                <text x="24" y="91" font-size="11.5" font-weight="700" fill="#0f766e">VCC 管理</text>
+                <text x="24" y="111" font-size="10.5" fill="#334155">卡商账户 ｜ 卡 BIN ｜ SDK（开卡/激活/冻结解冻/调限额/查限额/删卡/查详情/查交易）｜ 预付卡 / 共享卡 ｜ 交易导出</text>
+
+                <rect x="12" y="136" width="730" height="56" rx="7" fill="#f5f3ff" stroke="#c4b5fd"/>
+                <text x="24" y="155" font-size="11.5" font-weight="700" fill="#6d28d9">用户体系</text>
+                <text x="24" y="175" font-size="10.5" fill="#334155">注册登录 ｜ KYC ｜ 会员套餐 ｜ 大客户个性化配置 ｜ 子账户 ｜ 用户钱包 ｜ 邀请返利 ｜ 优惠券 ｜ RBAC ｜ 工单 ｜ 客服</text>
+
+                <rect x="12" y="200" width="730" height="48" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+                <text x="24" y="219" font-size="11.5" font-weight="700" fill="#b45309">收款体系</text>
+                <text x="24" y="237" font-size="10.5" fill="#334155">收款账户 ｜ 财务审核 ｜ 线上支付（USDT 等）｜ 线下汇款（万里汇 / 支付宝 / ACH 等）｜ 客服充值</text>
+
+                <rect x="12" y="256" width="730" height="48" rx="7" fill="#ecfdf5" stroke="#6ee7b7"/>
+                <text x="24" y="275" font-size="11.5" font-weight="700" fill="#047857">报表与指标</text>
+                <text x="24" y="293" font-size="10.5" fill="#334155">指标配置（用户/卡/卡商账户维度）｜ 余额变动/交易/开卡记录 ｜ 卡交易消费报表 ｜ 卡商账户报表</text>
+
+                <rect x="12" y="312" width="896" height="56" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+                <text x="24" y="331" font-size="11.5" font-weight="700" fill="#0f172a">SDK 多卡商适配层 &amp; 基础通用服务</text>
+                <text x="24" y="351" font-size="10.5" fill="#334155">统一适配上游卡商：Comdata ｜ ConnextPay ｜ PingPong ｜ 更多   •   底层支持：系统资源/SN生成/定时调度/监控/OSS/缓存/分流出口IP</text>
+
+                <!-- Right 2 vertical pillars -->
+                <rect x="756" y="10" width="68" height="182" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+                <text x="790" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#be123c">风控</text>
+                <text x="790" y="116" text-anchor="middle" font-size="10" fill="#9f1239">贯穿交易</text>
+                <text x="790" y="132" text-anchor="middle" font-size="10" fill="#9f1239">卡与用户</text>
+
+                <rect x="836" y="10" width="72" height="238" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+                <text x="872" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">多租户</text>
+                <text x="872" y="138" text-anchor="middle" font-size="10" fill="#1e40af">贯穿交易</text>
+                <text x="872" y="154" text-anchor="middle" font-size="10" fill="#1e40af">用户收款</text>
+              </svg></div>
+              <figcaption><span>图 5-3　Nobe 整体业务架构与 SDK 适配层</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+          </div>
+
+          <div class="tab-panel" id="arch4">
+            <figure class="fig">
+              <div class="svg-wrap"><svg viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+                <defs><marker id="adep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
+                <!-- Top UI/API + Yunxiao -->
+                <rect x="12" y="10" width="530" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+                <text x="24" y="30" font-size="11.5" font-weight="700" fill="#1d4ed8">UI 端</text>
+                <text x="295" y="30" text-anchor="middle" font-size="11" fill="#1e3a8a">运营端 UI  ｜  租户端 UI  ｜  用户端 UI</text>
+                <rect x="12" y="48" width="530" height="32" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+                <text x="24" y="68" font-size="11.5" font-weight="700" fill="#0f766e">API 层</text>
+                <text x="295" y="68" text-anchor="middle" font-size="11" fill="#0f766e">运营端 API  ｜  租户端 API  ｜  用户端 API</text>
+                <rect x="595" y="18" width="90" height="54" rx="8" fill="#f5f3ff" stroke="#a78bfa"/>
+                <text x="640" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">云效部署</text>
+                <line x1="595" y1="45" x2="546" y2="45" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#adep)"/>
+
+                <!-- Middleware -->
+                <rect x="12" y="90" width="530" height="36" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+                <text x="24" y="112" font-size="11.5" font-weight="700" fill="#b45309">中间件</text>
+                <text x="305" y="112" text-anchor="middle" font-size="11" fill="#78350f">PolarDB  ｜  OSS  ｜  Nacos  ｜  Redis  ｜  ELK</text>
+
+                <!-- Infrastructure -->
+                <rect x="12" y="136" width="530" height="118" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+                <text x="24" y="156" font-size="11.5" font-weight="700" fill="#0f172a">阿里云国内站（VPC）</text>
+                <rect x="24" y="165" width="350" height="32" rx="5" fill="#fff" stroke="#64748b"/><text x="199" y="185" text-anchor="middle" font-size="11">K8s 集群（SVC）</text>
+                <rect x="386" y="165" width="144" height="32" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="458" y="185" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">MES 网关</text>
+                <rect x="24" y="206" width="350" height="32" rx="5" fill="#fff" stroke="#64748b"/><text x="199" y="226" text-anchor="middle" font-size="11">ECS ｜ ECS ｜ VSW</text>
+                <rect x="386" y="206" width="144" height="32" rx="5" fill="#ecfdf5" stroke="#059669"/><text x="458" y="226" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">Nginx</text>
+
+                <!-- Right Inbound Traffic -->
+                <rect x="572" y="165" width="104" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="624" y="185" text-anchor="middle" font-size="10.5">国际站 ALB</text>
+                <rect x="698" y="165" width="84" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="740" y="185" text-anchor="middle" font-size="10.5">DNS 解析</text>
+                <rect x="804" y="165" width="102" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="855" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">用户访问</text>
+
+                <rect x="572" y="206" width="104" height="32" rx="5" fill="#fff" stroke="#059669"/><text x="624" y="226" text-anchor="middle" font-size="10.5">SNAT / DNAT</text>
+                <rect x="698" y="206" width="84" height="32" rx="5" fill="#fff" stroke="#059669"/><text x="740" y="226" text-anchor="middle" font-size="10.5">DNS 解析</text>
+                <rect x="804" y="206" width="102" height="32" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="855" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">卡交易 Webhook</text>
+
+                <line x1="804" y1="181" x2="785" y2="181" stroke="#2563eb" stroke-width="1.3" marker-end="url(#adep)"/>
+                <line x1="698" y1="181" x2="679" y2="181" stroke="#2563eb" stroke-width="1.3" marker-end="url(#adep)"/>
+                <line x1="572" y1="181" x2="533" y2="181" stroke="#2563eb" stroke-width="1.3" marker-end="url(#adep)"/>
+                <line x1="804" y1="222" x2="785" y2="222" stroke="#059669" stroke-width="1.3" marker-end="url(#adep)"/>
+                <line x1="698" y1="222" x2="679" y2="222" stroke="#059669" stroke-width="1.3" marker-end="url(#adep)"/>
+                <line x1="572" y1="222" x2="533" y2="222" stroke="#059669" stroke-width="1.3" marker-end="url(#adep)"/>
+              </svg></div>
+              <figcaption><span>图 5-4　阿里云生产部署架构</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+            </figure>
+            <p>支撑上述业务的<strong>十二项基础通用服务</strong>包括：系统资源管理与功能开关、系统配置、验证码发送与验证、字典管理与国际化、唯一 SN 生成服务、定时任务调度框架、Excel 导入导出、审批流配置、消息发送与告警通知、OSS 对象存储、缓存，以及<strong>按不同卡商主账号分流出口 IP</strong>（避免多个主账号共用同一出口 IP 引发上游关联风控）。</p>
+          </div>
+        </div>
+
+        <h3 id="s5-2">5.2 客户端与运营后台</h3>
+        <p>面向最终消费者的<strong>客户端</strong>（如 PingPong 虚拟卡）通常围绕四个一级导航组织功能：</p>
+        <ul>
+          <li><strong>首页（预算账户管理）</strong>：创建单币种或多币种预算账户，一个预算账户可管理多张卡（1:N）；集中展示可用余额、资金账户余额、待清算余额、冻结与管控金额、待缴手续费，以及转入和转账入口。</li>
+          <li><strong>卡片管理</strong>：区分共享卡、常规卡、待续约卡和开卡记录，支持单张或批量开卡、转入转出、冻结解冻、注销和双重验证开关。</li>
+          <li><strong>明细查询</strong>：提供授权明细、消费明细、资金明细、收费明细、管控明细、清算明细六张明细表。</li>
+          <li><strong>支付设置</strong>：支持卡片余额预警（设阈值、频次、星期与提醒时段）、自动转入支付（选开通币种并校验交易密码）、交易提醒（手机或邮箱接收，例如交易失败 15 分钟内首次通知）以及交易限额预警（按总交易限额剩余百分比与时段提醒）。</li>
+        </ul>
+
+        <p>面向平台内部人员的<strong>运营中后台</strong>包含七个核心模块：</p>
+        <ul>
+          <li><strong>进件审核</strong>：收集并核验开卡主体的 KYC 身份及经营资料。</li>
+          <li><strong>卡片管理</strong>：按通道、分配状态、卡状态、卡类型、持卡人查询与批量导出，执行注销、冻结与解冻；卡片详情页分三块——<strong>卡片基本信息</strong>（账户 ID、卡片 ID、卡号、渠道、类型、状态、总额度、可用额度、有效期、创建时间、是否开启 3DS）、<strong>卡片风控信息</strong>（单笔、单日、单周、单月限额）以及<strong>持卡人信息</strong>（姓名、邮箱、手机、地址、出生日期、邮编）。</li>
+          <li><strong>账单与结算管理</strong>：查询消费者各类账单；结算列表记录结算类型（充值、交易清算、开卡费等）、结算单号、关联卡号、金额币种、收支方向（收入/支出）、状态（待结算/已结算）与目标结算账户。</li>
+          <li><strong>争议管理</strong>：按通道、卡号、消费订单号与状态跟进 Chargeback 案件，在持卡人申诉或预审分类阶段支持撤销操作。</li>
+          <li><strong>渠道管理与报表管理</strong>：接入多个发卡通道时做渠道配置；指标定义特定维度在周期内的统计值（如卡交易拒付笔数），报表聚合一组指标供对账与经营分析。</li>
+        </ul>
+
+        <details>
+          <summary>中后台七类结算场景与结算周期</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>结算场景</th><th>触发条件</th><th>管理要点</th><th>结算周期</th></tr></thead>
+              <tbody>
+                <tr><td><strong>充值转出</strong></td><td>持卡人预存或转出资金</td><td>实时核对充值金额与渠道流水，生成余额变更记录</td><td>T+0 实时到账</td></tr>
+                <tr><td><strong>交易清算</strong></td><td>已完成消费的订单进入清算</td><td>与卡组织和收单行核对明细，计算应收手续费与应付资金</td><td>按约定周期</td></tr>
+                <tr><td><strong>拒付处理</strong></td><td>持卡人提出交易争议</td><td>冻结争议金额、发起调单要求商户举证、按裁决调整资金</td><td>最长 120 天</td></tr>
+                <tr><td><strong>退款结算</strong></td><td>商户发起全额或部分退款</td><td>校验原交易信息，解冻或退回资金至虚拟账户</td><td>通常 3–5 工作日</td></tr>
+                <tr><td><strong>手续费结算</strong></td><td>收取各类商户手续费</td><td>按费用类型和规则生成手续费账单</td><td>按费用生成周期</td></tr>
+                <tr><td><strong>账户调账</strong></td><td>系统差错或人工修正余额</td><td>需双人复核调账指令，保留日志并通知持卡人</td><td>即时生效</td></tr>
+                <tr><td><strong>资金归集</strong></td><td>企业级主子账户资金划转</td><td>监控子账户余额阈值，自动触发归集指令</td><td>按预设</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <h3 id="s5-3">5.3 通道 API 与开放平台</h3>
+        <p>系统对外连接分两个方向：向下接入发卡通道时，需要对接持卡人、卡片、账户、充值转出、冻结解冻、明细查询、3DS 和风控八大类共 27 个接口；向上通过 <strong>Open API</strong> 与合作伙伴对接时，开发者需先在租户端配置公钥、Webhook 地址与访问 IP 白名单，再通过非对称加密完成请求与响应的双向验签。</p>
+
+        <figure class="fig">
+          <div class="svg-wrap"><svg viewBox="0 0 900 175" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs><marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#0f766e"/></marker></defs>
+            <rect x="12" y="14" width="280" height="146" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="152" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">1. 接入前配置（登录租户端）</text>
+            <text x="26" y="62" font-size="11.5" fill="#1e3a8a">1. 配置<tspan font-weight="700">开发者公钥</tspan>（供平台验签）</text>
+            <text x="26" y="86" font-size="11.5" fill="#1e3a8a">2. 获取<tspan font-weight="700">平台公钥</tspan>（供开发者验签）</text>
+            <text x="26" y="110" font-size="11.5" fill="#1e3a8a">3. 配置 <tspan font-weight="700">Webhook</tspan> 交易通知地址</text>
+            <text x="26" y="134" font-size="11.5" fill="#1e3a8a">4. 配置访问平台 <tspan font-weight="700">IP 白名单</tspan></text>
+
+            <rect x="318" y="14" width="570" height="146" rx="10" fill="#f0fdfa" stroke="#5eead4"/>
+            <text x="603" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">2. 接口调用双向验签</text>
+
+            <rect x="338" y="54" width="128" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="402" y="76" text-anchor="middle" font-size="11" font-weight="600">开发者：构建请求</text>
+            <rect x="492" y="54" width="142" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="563" y="76" text-anchor="middle" font-size="11" font-weight="600">开发者私钥签名</text>
+            <rect x="670" y="54" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">平台：开发者公钥验签</text>
+
+            <rect x="670" y="110" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">平台：平台私钥签名响应</text>
+            <rect x="492" y="110" width="142" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="563" y="132" text-anchor="middle" font-size="11" font-weight="600">开发者：平台公钥验签</text>
+            <rect x="338" y="110" width="128" height="36" rx="6" fill="#d1fae5" stroke="#059669"/><text x="402" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">调用结束</text>
+
+            <line x1="292" y1="87" x2="315" y2="87" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ao)"/>
+            <line x1="466" y1="72" x2="489" y2="72" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ao)"/>
+            <line x1="634" y1="72" x2="667" y2="72" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ao)"/>
+            <line x1="769" y1="90" x2="769" y2="107" stroke="#2563eb" stroke-width="1.4" marker-end="url(#ao)"/>
+            <line x1="670" y1="128" x2="637" y2="128" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ao)"/>
+            <line x1="492" y1="128" x2="469" y2="128" stroke="#0f766e" stroke-width="1.4" marker-end="url(#ao)"/>
+          </svg></div>
+          <figcaption><span>图 5-5　Open API 开发者接入与双向验签流程</span><span class="zoom-hint"><span class="hint-desktop">点击图片可放大</span><span class="hint-mobile">左右滑动查看 · 点击全屏放大</span></span></figcaption>
+        </figure>
+
+        <details>
+          <summary>发卡通道八大类 API 矩阵清单</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>分类</th><th>接口清单</th></tr></thead>
+              <tbody>
+                <tr><td><strong>持卡人相关（3）</strong></td><td>创建持卡人、查询持卡人、更新持卡人</td></tr>
+                <tr><td><strong>卡片类（5）</strong></td><td>卡片类型列表、申请新卡、申请结果通知、申请结果查询、取消申卡</td></tr>
+                <tr><td><strong>账户类（5）</strong></td><td>账户余额查询、账户充值、账户转账、账户充值查询、账户转账查询</td></tr>
+                <tr><td><strong>充值转出类（5）</strong></td><td>卡充值、卡充值通知、卡转出、卡转出通知、充值/转出查询</td></tr>
+                <tr><td><strong>冻结解冻类（2）</strong></td><td>卡片锁定、卡片解锁</td></tr>
+                <tr><td><strong>明细查询类（3）</strong></td><td>剩余额度查询、授权记录查询、清算记录查询</td></tr>
+                <tr><td><strong>3DS 类（3）</strong></td><td>创建 3DS、更新 3DS、查询 3DS 详情</td></tr>
+                <tr><td><strong>风控相关（2）</strong></td><td>设置欺诈、查询欺诈详情</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="ch-nav"><a href="#ch4">← 上一章：风控、运营与多租户</a><a href="#ch6">附录：术语表与自测题 →</a></div>
+      </section>
+
+      <!-- 附录 -->
+      <section class="chapter" id="ch6">
+        <div class="chapter-label">附录</div>
+        <h2>术语表与自测题</h2>
+
+        <h3>术语速查</h3>
+        <input type="text" class="search-box" id="glossarySearch" placeholder="输入关键词筛选，例如 BIN、3DS、MCC、卡槽、双信息..." oninput="filterGlossary()">
+        <div class="table-wrap">
+          <table id="glossaryTable">
+            <thead><tr><th class="col-term">术语</th><th>解释</th></tr></thead>
+            <tbody>
+              <tr><td><strong>VCC</strong></td><td>Virtual Credit Card，无实体数字化虚拟信用卡，含独立卡号、有效期和 CVV。</td></tr>
+              <tr><td><strong>BIN（卡段）</strong></td><td>Bank Identification Number，卡号前 6~8 位，标识发卡行、地区及卡片属性。</td></tr>
+              <tr><td><strong>CVV / CVV2</strong></td><td>卡验证码，线上无卡支付时填写的防欺诈安全码。</td></tr>
+              <tr><td><strong>3DS</strong></td><td>3-Domain Secure，由收单域、卡组织互通域、发卡域协同完成的线上身份核验。</td></tr>
+              <tr><td><strong>AVS</strong></td><td>Address Verification Service，校验账单地址是否匹配，主要适用于美、加、英。</td></tr>
+              <tr><td><strong>MCC</strong></td><td>Merchant Category Code，4 位商户类别码，用于识别行业类型、核算费率和风控清洗。</td></tr>
+              <tr><td><strong>KYC</strong></td><td>Know Your Customer，实名及企业进件审核机制，用于防洗钱、盗刷和金融诈骗。</td></tr>
+              <tr><td><strong>MFA</strong></td><td>Multi-Factor Authentication，多因素认证，用于登录等高敏感操作的二次验证。</td></tr>
+              <tr><td><strong>RBAC</strong></td><td>Role-Based Access Control，基于角色的访问控制。</td></tr>
+              <tr><td><strong>双信息交易</strong></td><td>国际卡常用模式：先实时授权冻结（Pending），再日终请款清算扣款（Completed）。</td></tr>
+              <tr><td><strong>Decline</strong></td><td>刷卡当下因余额不足、卡状态异常或命中风控导致交易失败。</td></tr>
+              <tr><td><strong>Chargeback</strong></td><td>清算完成后，持卡人以盗刷或未收到货为由发起的争议撤单，可升级至卡组织仲裁。</td></tr>
+              <tr><td><strong>卡位与卡槽</strong></td><td>均限制开卡数量：卡位包含已删除卡片，卡槽不包含已删除卡片。</td></tr>
+              <tr><td><strong>卡限额</strong></td><td>VCC 无独立余额，卡限额指该卡最多可共享主账户的消费上限。</td></tr>
+              <tr><td><strong>WebHook</strong></td><td>上游卡商或支付平台主动向平台服务器推送交易、充值状态的异步回调接口。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>自测题</h3>
+        <div class="quiz-item">
+          <div class="quiz-q">1. 用户给一张 VCC 充值 100 USD，底层真实的资金逻辑是什么？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e1')">A. 上游银行为这张虚拟卡单独开设了一个存款账户并存入 100 USD</button>
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e1')">B. VCC 没有独立余额，系统只是调高了这张卡共享平台主账户的卡限额</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e1')">C. 资金直接转入卡组织代管账户</button>
+          </div>
+          <div class="quiz-exp" id="e1">正确。VCC 没有独立余额，所有消费均从平台在卡商的主账户支出。系统通过调整卡限额保证用户充多少花多少；站内扣手续费和月费也是通过调低卡限额实现。</div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">2. 美元卡余额恰好为 50 USD，在欧洲网站刷了等值 50 USD 的欧元后，卡片为什么可能透支？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e2')">A. 预存款账户冻结机制失效</button>
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e2')">B. 双信息模式下 Pending 与 Completed 之间存在汇率波动，且可能叠加跨境或小额手续费</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e2')">C. 商户发起了 Chargeback 争议</button>
+          </div>
+          <div class="quiz-exp" id="e2">正确。汇率波动、顶格消费叠加手续费、删卡后卡商延迟推交易、优质卡被允许超额消费以及平台扣费，是五类常见透支原因。</div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">3. 某用户卡位上限为 10、卡槽上限为 5。他累计开过 6 张卡并已删除 3 张，现在最多还能再开几张？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e3')">A. 2 张（当前存活 3 张，受卡槽上限 5 限制；累计已开 6 张，未超卡位上限 10）</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e3')">B. 4 张（10 − 6 = 4）</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e3')">C. 不能再开</button>
+          </div>
+          <div class="quiz-exp" id="e3">正确。卡位含已删卡片（累计剩余 4 个），卡槽不含已删卡片（存活剩余 2 个），两者同时约束，因此当前最多再开 2 张。</div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">4. 用户站内购买 500 元套餐，使用 200 元钱包余额加 300 元优惠券，系统会生成几个订单、几条流水？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e4')">A. 2 个订单，1 条流水</button>
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e4')">B. 1 个订单，2 条流水</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e4')">C. 2 个订单，2 条流水</button>
+          </div>
+          <div class="quiz-exp" id="e4">正确。订单与交易笔数一一对应（买套餐这一件事为 1 个订单），流水与账户资金变动明细一一对应（两种支付方式产生 2 条流水）。</div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">5. 卡片透支被冻结后，若 15 天内一直没有新收入补平欠款，系统会如何处理？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e5')">A. 一直保持冻结等待人工处理</button>
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e5')">B. 从用户钱包扣除透支金额冲正卡片、删除卡片，并解冻租户钱包中冻结的透支金额</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e5')">C. 自动解冻卡片恢复使用</button>
+          </div>
+          <div class="quiz-exp" id="e5">正确。对应图 3-4 透支冲正流程：冻结满 15 天触发自动冲正，扣减用户钱包、删除卡片并解冻租户钱包对应金额。</div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">6. 大客户同时配置了租户级套餐和用户级套餐时以哪个为准？已购旗舰版能否降级为个人版？</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQ(this, true, 'e6')">A. 以用户级配置为准（用户优先级高于租户）；只允许升级，不允许降级</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e6')">B. 以租户级配置为准；随时可以降级</button>
+            <button class="quiz-opt" onclick="checkQ(this, false, 'e6')">C. 取费率更低者；降级需扣除违约金</button>
+          </div>
+          <div class="quiz-exp" id="e6">正确。会员套餐规则中用户优先级高于租户；升级校验要求新等级严格高于原等级，不允许降级。</div>
+        </div>
+
+        <div class="ch-nav"><a href="#ch5">← 上一章：系统架构、原型与接口</a><a href="#ch0">回到顶部 ↑</a></div>
+      </section>
+    </article>
+  </main>
+</div>
+
+<!-- Diagram Zoom Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <div class="lightbox-bar">
+      <span id="lbCaption"></span>
+      <div class="lightbox-actions">
+        <button class="icon-btn" onclick="zoomLb(-25)" title="缩小">−</button>
+        <button class="icon-btn" id="lbScaleBtn" onclick="zoomLb(0)" title="重置比例">100%</button>
+        <button class="icon-btn" onclick="zoomLb(25)" title="放大">+</button>
+        <button class="icon-btn" onclick="closeLightbox()">关闭</button>
+      </div>
+    </div>
+    <div class="lightbox-canvas" id="lbBody"></div>
+  </div>
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.tabs').forEach(group => {
+    group.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        group.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+  });
+
+  // Diagram lightbox zoom
+  const lb = document.getElementById('lightbox');
+  const lbBody = document.getElementById('lbBody');
+  const lbCaption = document.getElementById('lbCaption');
+  const lbScaleBtn = document.getElementById('lbScaleBtn');
+  let lbScale = 100;
+
+  function applyLbScale() {
+    const svg = lbBody.querySelector('svg');
+    if (svg) svg.style.width = lbScale + '%';
+    lbScaleBtn.textContent = lbScale + '%';
+  }
+  function zoomLb(delta) {
+    lbScale = delta === 0 ? 100 : Math.min(250, Math.max(75, lbScale + delta));
+    applyLbScale();
+  }
+  document.querySelectorAll('figure.fig svg').forEach(svg => {
+    svg.addEventListener('click', () => {
+      lbBody.innerHTML = '';
+      const clone = svg.cloneNode(true);
+      clone.removeAttribute('style');
+      lbBody.appendChild(clone);
+      const fig = svg.closest('figure.fig');
+      const cap = fig ? fig.querySelector('figcaption span') : null;
+      lbCaption.textContent = cap ? cap.textContent : '';
+      lbScale = 100;
+      applyLbScale();
+      lb.classList.add('open');
+      document.body.classList.add('drawer-open');
+    });
+  });
+  function closeLightbox() {
+    lb.classList.remove('open');
+    if (!document.getElementById('sidebar').classList.contains('open')) {
+      document.body.classList.remove('drawer-open');
+    }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); closeDrawer(); } });
+
+  // Sidebar collapse (desktop) & drawer (mobile)
+  const sidebar = document.getElementById('sidebar');
+  const drawerMask = document.getElementById('drawerMask');
+  function openDrawer() {
+    sidebar.classList.add('open');
+    drawerMask.classList.add('open');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    sidebar.classList.remove('open');
+    drawerMask.classList.remove('open');
+    if (!lb.classList.contains('open')) document.body.classList.remove('drawer-open');
+  }
+  function toggleSidebar() {
+    if (window.innerWidth <= 920) {
+      sidebar.classList.contains('open') ? closeDrawer() : openDrawer();
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+  }
+  document.querySelectorAll('#toc a').forEach(a => {
+    a.addEventListener('click', () => closeDrawer());
+  });
+
+  // Font size & theme (saved offline in localStorage)
+  let fontSize = parseInt(localStorage.getItem('vcc_font') || '16', 10);
+  function applyFont() {
+    document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+    try { localStorage.setItem('vcc_font', fontSize); } catch(e) {}
+  }
+  function changeFont(delta) {
+    fontSize = Math.min(20, Math.max(13, fontSize + delta));
+    applyFont();
+  }
+  applyFont();
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const label = theme === 'dark' ? '浅色' : '深色';
+    document.getElementById('themeBtn').textContent = label;
+    const mobBtn = document.getElementById('mobileThemeBtn');
+    if (mobBtn) mobBtn.textContent = label;
+    try { localStorage.setItem('vcc_theme', theme); } catch(e) {}
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(cur);
+  }
+  applyTheme(localStorage.getItem('vcc_theme') || 'light');
+
+  // Glossary filter
+  function filterGlossary() {
+    const q = document.getElementById('glossarySearch').value.trim().toLowerCase();
+    document.querySelectorAll('#glossaryTable tbody tr').forEach(tr => {
+      tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  // Quiz
+  function checkQ(btn, ok, expId) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    document.getElementById(expId).style.display = 'block';
+  }
+
+  // Reading progress hairline & TOC active state
+  const anchors = Array.from(document.querySelectorAll('section.chapter, h3[id]'));
+  const tocLinks = Array.from(document.querySelectorAll('#toc a'));
+  const readLine = document.getElementById('readLine');
+  window.addEventListener('scroll', () => {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    readLine.style.width = (docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0) + '%';
+    let curId = 'ch0';
+    for (const el of anchors) {
+      if (el.getBoundingClientRect().top <= 110) curId = el.id;
+    }
+    tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + curId));
+  }, { passive: true });
+</script>
+</body>
+</html>

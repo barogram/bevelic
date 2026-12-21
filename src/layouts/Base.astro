@@ -7,7 +7,7 @@ interface Props { title?: string; description?: string; kind?: 'website' | 'arti
 const { title, description = brand.description, kind = 'website', noindex = false } = Astro.props;
 const name = title ? `${title} · ${brand.title}` : brand.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [{label:'文章',url:'/blog/'}, {label:'专题',url:'/topic/'}, {label:'归档',url:'/archives/'}, {label:'关于',url:'/about/'}];
+const nav = [{label:'文章',url:'/blog/'}, {label:'专题',url:'/topic/'}, {label:'VCC',url:'/vcc/'}, {label:'归档',url:'/archives/'}, {label:'关于',url:'/about/'}];
 ---
 <!doctype html>
 <html lang="zh-CN">
