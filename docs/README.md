@@ -41,7 +41,7 @@ tags: ["Java"]
 - 构建命令 `npm run build`，输出 `public`，仓库根目录构建。使用 `.node-version` 指定的 Node.js；若控制台已有 `NODE_VERSION` 覆盖，值需与文件一致。
 - `static/_redirects` 在构建时复制到 `public/_redirects`；对应文章换路径时更新 `src/data/legacy.json` 和规则，运行构建检查。
 - 生产域 `bevelic.dev` 当前绑定现有 Worker `bevelic`；Pages 提供独立静态部署和预览。两者使用同一份 `public/`。Worker 的资源目录、原生产域和分支预览配置由 `wrangler.jsonc` 管理。Sitemap、RSS 和 Canonical 使用 `bevelic.dev`。
-- Cloudflare 的 `bevelic.com` 区域可为主域配置 DNS 代理记录，再用 Redirect Rules 以 301 跳到 `https://bevelic.dev` 上的同一路径。路径用原请求 URI path，并启用保留查询字符串；如果还要覆盖 `www`，为该主机加代理记录和匹配条件。不要改 MX 或邮件验证记录。
+- 品牌官网 `bevelic.com` 与技术博客 `bevelic.dev` 独立部署。官网由 `bevelic/bevelic-website` 维护，部署见该仓库的 DEPLOY.md。两个域名之间不设置整站跳转。
 - 评论默认关闭。需要时参考 `.env.example` 重新构建；保留旧地址作为 Twikoo 主键。浏览统计可以在对应实际承载流量的 Cloudflare 项目中启用 Web Analytics。开启后检查页面只有一份统计脚本。
 
 ## 回滚
