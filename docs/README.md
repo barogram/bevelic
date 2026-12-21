@@ -37,7 +37,7 @@ tags: ["Java"]
 
 ## Cloudflare 部署
 
-- 保留现有 GitHub 集成，仓库 `bevelic/bevelic`、生产分支 `main`。
+- 保留现有 GitHub 集成，仓库 `barogram/bevelic`、生产分支 `main`。
 - 构建命令 `npm run build`，输出 `public`，仓库根目录构建。使用 `.node-version` 指定的 Node.js；若控制台已有 `NODE_VERSION` 覆盖，值需与文件一致。
 - `static/_redirects` 在构建时复制到 `public/_redirects`；对应文章换路径时更新 `src/data/legacy.json` 和规则，运行构建检查。
 - 生产域 `bevelic.dev` 当前绑定现有 Worker `bevelic`；Pages 提供独立静态部署和预览。两者使用同一份 `public/`。Worker 的资源目录、原生产域和分支预览配置由 `wrangler.jsonc` 管理。Sitemap、RSS 和 Canonical 使用 `bevelic.dev`。

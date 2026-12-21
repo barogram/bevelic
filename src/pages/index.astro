@@ -7,10 +7,10 @@ const all = await posts();
 const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'ai-code-review-with-evidence'];
 const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
 const projects = [
-  {title:'Agent Relay', url:'https://github.com/bevelic/AgentRelayNext', info:'把代码实现和独立评审交给不同工具。合并前，我会自己核对改动和测试结果。'},
-  {title:'CFDeck', url:'https://github.com/bevelic/CFDeck', info:'在桌面和 Android 上查 Cloudflare 域名、DNS 记录和 Tunnel 状态。'},
-  {title:'eoysky-common-utils', url:'https://github.com/EOYSKY/eoysky-common-utils', info:'早期写的 Java 公共库，封装 HTTP 请求、表单、JSON 和分页结果。'},
-  {title:'Lyra', url:'https://github.com/bevelic/lyra', info:'整理自托管音乐库的歌词和标签，顺手找出重复曲目。'},
+  {title:'Agent Relay', url:'https://github.com/barogram/AgentRelayNext', info:'把代码实现和独立评审交给不同工具。合并前，我会自己核对改动和测试结果。'},
+  {title:'CFDeck', url:'https://github.com/barogram/CFDeck', info:'在桌面和 Android 上查 Cloudflare 域名、DNS 记录和 Tunnel 状态。'},
+  {title:'eoysky-common-utils', url:'https://github.com/bevelic/eoysky-common-utils', info:'早期写的 Java 公共库，封装 HTTP 请求、表单、JSON 和分页结果。'},
+  {title:'Lyra', url:'https://github.com/barogram/lyra', info:'整理自托管音乐库的歌词和标签，顺手找出重复曲目。'},
 ];
 ---
 <Base>
