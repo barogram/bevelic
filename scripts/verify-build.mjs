@@ -47,8 +47,8 @@ function checkReference(from, raw) {
 const articles = Object.keys(redirects).filter(path => /^\/20\d\d\//.test(path));
 const newLinks = new Set(articles.map(path => redirects[path]));
 const content = JSON.parse(read('search.json'));
-assert.equal(articles.length,47);
-assert.equal(newLinks.size,47);
+assert.equal(articles.length,46);
+assert.equal(newLinks.size,articles.length);
 const indexedLinks = new Set(content.map(item=>item.url));
 assert.equal(indexedLinks.size,content.length);
 for (const url of newLinks) assert.ok(indexedLinks.has(url),url);
@@ -77,5 +77,5 @@ for (const asset of ['brand/logo.svg','brand/favicon-32.png','brand/apple-touch-
 if (foundIssues.size) {
   console.error([...foundIssues].join('\n')); process.exitCode=1;
 } else {
-  console.log(`Verified ${newLinks.size} articles, ${listing.length} old listing pages, ${matcher.size} redirect rules and internal links.`);
+  console.log(`Verified ${indexedLinks.size} articles, ${listing.length} old listing pages, ${matcher.size} redirect rules and internal links.`);
 }

@@ -8,8 +8,8 @@ import legacy from '../data/legacy.json';
 export async function getStaticPaths() {
   const entries = await posts();
   const pages = (await getCollection('pages')).map(page => ({params:{path:page.data.path}, props:{page, entries:[] as Post[]}}));
-  const names = legacy.listing.concat(Object.keys(topicLabels).map(topic => `topic/${topic}`));
-  return [...pages, ...names.map(path => ({params:{path}, props:{page:undefined, entries}}))];
+  const names = new Set([...legacy.listing, ...Object.keys(topicLabels).map(topic => `topic/${topic}`), ...entries.flatMap(post => post.data.tags.map(tag => `tags/${tagSlug(tag)}`))]);
+  return [...pages, ...[...names].map(path => ({params:{path}, props:{page:undefined, entries}}))];
 }
 const { page, entries } = Astro.props as { page?: CollectionEntry<'pages'>; entries: Post[] };
 const path = Astro.params.path ?? '';

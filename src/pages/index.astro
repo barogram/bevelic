@@ -4,10 +4,9 @@ import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import { posts } from '../lib/posts';
 const all = await posts();
-const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'ai-code-review-with-evidence'];
+const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'release-from-clean-checkout'];
 const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
 const projects = [
-  {title:'Agent Relay', url:'https://github.com/barogram/AgentRelayNext', info:'把代码实现和独立评审交给不同工具。合并前，我会自己核对改动和测试结果。'},
   {title:'CFDeck', url:'https://github.com/barogram/CFDeck', info:'在桌面和 Android 上查 Cloudflare 域名、DNS 记录和 Tunnel 状态。'},
   {title:'eoysky-common-utils', url:'https://github.com/bevelic/eoysky-common-utils', info:'早期写的 Java 公共库，封装 HTTP 请求、表单、JSON 和分页结果。'},
   {title:'Lyra', url:'https://github.com/barogram/lyra', info:'整理自托管音乐库的歌词和标签，顺手找出重复曲目。'},
@@ -23,7 +22,7 @@ const projects = [
   <PostList entries={featured}/>
 </section>
 <section class="home-section">
-  <div class="section-title"><div><p class="eyebrow">Open source</p><h2>我做的工具</h2></div></div>
+  <div class="section-title"><div><p class="eyebrow">Open source</p><h2>我做的工具</h2></div><a href="https://bevelic.com/#about">关于北纬海狸 →</a></div>
   <div class="project-grid">{projects.map(p => <a class="project" href={p.url}><strong>{p.title}</strong><span aria-hidden="true">↗</span><p>{p.info}</p></a>)}</div>
 </section>
 <section class="home-section">

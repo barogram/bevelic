@@ -16,7 +16,6 @@ series = {
     'alert-window-and-dedup': ('bank-platform', '2025–2026 年的告警开发实践'),
     'release-audit-that-can-answer-questions': ('bank-platform', '银行基础平台的发布审计实践'),
     'rule-sync-across-sites': ('bank-platform', '银行基础平台的告警开发实践'),
-    'ai-code-review-with-evidence': ('ai-workflow', '近年的 AI 辅助开发实践'),
     'claude-code-yong-liao-liang-ge-yue-lai-shuo-shuo-gan-shou': ('ai-workflow', ''),
     'claude-code-pei-zhi-can-kao-shou-ce': ('ai-workflow', ''),
     'mcp-xie-yi-chu-shi': ('ai-workflow', ''),
