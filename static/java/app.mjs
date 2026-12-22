@@ -46,6 +46,79 @@ for(const panel of all('.panel')){
  panel.querySelector('.clear').onclick=()=>{if(confirm('重置这一组的核对进度？')){for(const x of items)x.checked=false;save()}};
  panel.querySelector('.missing').onclick=()=>copy(items.filter(x=>!x.checked).map(x=>'- [ ] '+x.nextElementSibling.textContent).join('\n'));
 }
+// 小屏保留手册名。书本回到速查，房子回到博客。
+const compactBrand=line('span','Java','brand-short');
+compactBrand.append(line('span',' 规范','qualifier'));
+$('.brand').append(compactBrand);
+const mobile=matchMedia('(max-width:760px)');
+function compactSearch(){
+ input.placeholder=mobile.matches?'搜问题、代码、术语或编号':'搜问题、代码、术语或资料编号';
+}
+compactSearch();
+mobile.addEventListener('change',compactSearch);
+
+// 软键盘出现后只使用输入框下方的可见区域。用户滚动结果时不抢回焦点。
+function fitResults(reposition=false){
+ if(results.hidden||!mobile.matches)return;
+ const view=window.visualViewport;
+ const height=view?.height??innerHeight;
+ const available=()=>height+(view?.offsetTop??0)-input.getBoundingClientRect().bottom-20;
+ if(reposition&&available()<Math.min(240,height*.62)&&input===document.activeElement){
+  $('.finder').scrollIntoView({block:'start'});
+ }
+ results.style.setProperty('--results-room',Math.max(100,Math.floor(available()))+'px');
+}
+window.visualViewport?.addEventListener('resize',()=>fitResults(true));
+window.visualViewport?.addEventListener('scroll',()=>fitResults());
+
+// 长目录在手机上按需展开。脚本未运行时保留所有原始锚点。
+const chapters=$('.jump:has(+.library)');
+const glossary=$('.jump:has(+.taskgrid .term)');
+const taskList=$('.jump:has(+.checks)');
+for(const list of [chapters,glossary].filter(Boolean)){
+ const toggle=line('button',list===chapters?'按章节跳转':'按缩写跳转','jump-toggle');
+ list.id='jump-list';
+ toggle.append(line('small',list.childElementCount+' 项'));
+ toggle.setAttribute('aria-controls',list.id);
+ const expand=open=>toggle.setAttribute('aria-expanded',String(open));
+ expand(false);
+ list.before(toggle);
+ toggle.onclick=()=>expand(toggle.getAttribute('aria-expanded')!=='true');
+ list.onclick=e=>{
+  if(mobile.matches&&e.target.closest('a')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey)expand(false);
+ };
+ list.onkeydown=e=>{if(e.key==='Escape'&&mobile.matches){expand(false);toggle.focus()}};
+}
+
+// 检查清单和资料索引的侧栏跟随当前章节。
+for(const list of [chapters,taskList].filter(Boolean)){
+ const links=[...list.querySelectorAll('a')];
+ const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
+ let current=-1,scheduled=false;
+ function mark(){
+  scheduled=false;
+  const threshold=Math.min(150,innerHeight*.25);
+  let index=Math.max(0,sections.findLastIndex(s=>s.getBoundingClientRect().top<=threshold));
+  if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)index=sections.length-1;
+  if(index===current)return;
+  links[current]?.removeAttribute('aria-current');
+  links[index].setAttribute('aria-current','location');
+  current=index;
+ }
+ function sync(){if(!scheduled){scheduled=true;requestAnimationFrame(mark)}}
+ window.addEventListener('scroll',sync,{passive:true});
+ window.addEventListener('resize',sync);
+ window.addEventListener('pageshow',sync);
+ mark();
+}
+const headings=all('article.archive + .related a[href*="#"]');
+if(headings.length>1){
+ const toc=line('details','','local-contents');
+ toc.append(line('summary','本页目录'),...headings.map(a=>a.cloneNode(true)));
+ toc.onclick=e=>{if(e.target.closest('a'))toc.open=false};
+ $('article.archive .prose').before(toc);
+}
+
 let version=0, selected=0, composing=false, indexPromise, worker, initial=[],term='',more=0, grouping='全部',failure=false,loading=false,extra=[];
 const get=async path=>{const res=await fetch(base+'search/'+path+'.json');if(!res.ok)throw Error();return res.json()};
 function close(){version++;results.hidden=true;input.setAttribute('aria-expanded','false')}
@@ -72,7 +145,7 @@ function draw(){
    frag.append(a);
  });
  if(list.length>9+more){const b=line('button','显示更多');b.onclick=()=>{more+=15;draw()};frag.append(b)}
- results.replaceChildren(frag);results.hidden=false;input.setAttribute('aria-expanded','true');
+ results.replaceChildren(frag);results.hidden=false;input.setAttribute('aria-expanded','true');fitResults(true);
 }
 async function run(restore){
  const current=++version;term=input.value.trim();

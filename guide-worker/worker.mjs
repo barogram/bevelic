@@ -88,6 +88,13 @@ async function privateGuide(request, env, url) {
     return redirect(path, token + '.' + await sign('session:' + token));
   }
   if (!await session(request, verify)) return html ? login() : reply(null, 401);
+  // 两套手册使用相同的布局样式和界面交互。公司条目、搜索数据和工具仍从加密包读取。
+  if (path === base + 'style.css' || path === base + 'app.mjs') {
+    const asset = await env.ASSETS.fetch(new Request(origin + '/java/' + path.slice(base.length)));
+    if (asset.ok) {
+      return reply(request.method === 'HEAD' ? null : asset.body, 200, types[path.split('.').pop()]);
+    }
+  }
   if (path.endsWith('/')) path += 'index.html';
   let encrypted = files[await sign('file:' + path)];
   let status = 200;
