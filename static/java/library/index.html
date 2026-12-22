@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>资料索引 · Java 开发规范</title><meta name="description" content="用主题或编号查资料和对应的用法。">
+ <link rel="canonical" href="https://bevelic.dev/java/library/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" >速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" aria-current="page">资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/library/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　资料索引</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="intro"><h1>资料索引</h1><p>这里列出编写条目时参考的资料。点问题回到用法与示例。</p></div><div class="jump"><a href="#ch-1">项目与架构</a><a href="#ch-2">Java 编码</a><a href="#ch-3">构建与开发工具</a><a href="#ch-4">接口与数据传输</a><a href="#ch-5">数据库与持久化</a><a href="#ch-6">日志与异常</a><a href="#ch-7">安全开发</a><a href="#ch-8">测试与质量</a><a href="#ch-9">Git 与代码评审</a><a href="#ch-10">前端与协作</a></div><div class="library">
+ <section id="ch-1"><div class="heading"><h2>项目与架构</h2><small>2 份</small></div><div class="reference" id="ref-07"><small>07</small><div>以 DDD 视角看 SOFA
+ <a class="backref" href="/java/guide/layers/">模块已经拆开，为什么改一个功能还牵动全项目？</a></div></div><div class="reference" id="ref-06"><small>06</small><div>六大设计原则详解
+ <a class="backref" href="/java/guide/layers/">模块已经拆开，为什么改一个功能还牵动全项目？</a></div></div></section><section id="ch-2"><div class="heading"><h2>Java 编码</h2><small>10 份</small></div><div class="reference" id="ref-12-03"><small>12-03</small><div>命名风格
+ <a class="backref" href="/java/guide/methods/">查询方法名要先表达什么？</a></div></div><div class="reference" id="ref-12-10"><small>12-10</small><div>注释规约
+ <a class="backref" href="/java/guide/methods/">查询方法名要先表达什么？</a></div></div><div class="reference" id="ref-12-07"><small>12-07</small><div>集合处理
+ <a class="backref" href="/java/guide/equals/">对象放进 Set 后，为什么看起来重复？</a><a class="backref" href="/java/guide/collection-remove/">遍历集合时怎样删掉不需要的元素？</a></div></div><div class="reference" id="ref-12-08"><small>12-08</small><div>并发处理
+ <a class="backref" href="/java/guide/threads/">后台任务越来越慢，先查线程池哪几项？</a></div></div><div class="reference" id="ref-11"><small>11</small><div>Java 开发手册（黄山版）文本
+ <a class="backref" href="/java/guide/dates/">创建时间用 created_at 还是 create_time？</a><a class="backref" href="/java/guide/schema-change/">表里加一个必填字段，要先想哪些兼容问题？</a></div></div><div class="reference" id="ref-12-19"><small>12-19</small><div>索引规约
+ <a class="backref" href="/java/guide/index/">查询慢了，应该直接给条件列加索引吗？</a></div></div><div class="reference" id="ref-12-20"><small>12-20</small><div>SQL 语句
+ <a class="backref" href="/java/guide/index/">查询慢了，应该直接给条件列加索引吗？</a></div></div><div class="reference" id="ref-12-13"><small>12-13</small><div>日志规范
+ <a class="backref" href="/java/guide/logs/">手机号和请求对象能直接打进日志吗？</a><a class="backref" href="/java/guide/exceptions/">catch 之后只打印一行日志，可以吗？</a></div></div><div class="reference" id="ref-12-12"><small>12-12</small><div>异常处理
+ <a class="backref" href="/java/guide/exceptions/">catch 之后只打印一行日志，可以吗？</a></div></div><div class="reference" id="ref-12-15"><small>12-15</small><div>单元测试
+ <a class="backref" href="/java/guide/tests/">写测试时，除了正常结果还要测什么？</a><a class="backref" href="/java/guide/test-scope/">测试很慢，每个用例都要启动 Spring 吗？</a></div></div></section><section id="ch-3"><div class="heading"><h2>构建与开发工具</h2><small>6 份</small></div><div class="reference" id="ref-z23-05"><small>z23-05</small><div>Maven Checkstyle 3.6.0 参数手册
+ <a class="backref" href="/java/guide/lint/">Checkstyle 有警告，构建为什么还会通过？</a></div></div><div class="reference" id="ref-23"><small>23</small><div>Java 代码风格的团队实践
+ <a class="backref" href="/java/guide/lint/">Checkstyle 有警告，构建为什么还会通过？</a></div></div><div class="reference" id="ref-08-20"><small>08-20</small><div>BOM 依赖版本管理
+ <a class="backref" href="/java/guide/bom/">导入 BOM 以后还要写 dependencies 吗？</a></div></div><div class="reference" id="ref-08-19"><small>08-19</small><div>dependencyManagement 标签
+ <a class="backref" href="/java/guide/bom/">导入 BOM 以后还要写 dependencies 吗？</a></div></div><div class="reference" id="ref-n047"><small>n047</small><div>依赖树 tree
+ <a class="backref" href="/java/guide/bom/">导入 BOM 以后还要写 dependencies 吗？</a></div></div><div class="reference" id="ref-n032"><small>n032</small><div>生效的 POM effective-pom
+ <a class="backref" href="/java/guide/bom/">导入 BOM 以后还要写 dependencies 吗？</a></div></div></section><section id="ch-4"><div class="heading"><h2>接口与数据传输</h2><small>2 份</small></div><div class="reference" id="ref-n634"><small>n634</small><div>HTTP 状态码表
+ <a class="backref" href="/java/guide/status/">请求处理到哪一步，该返回什么状态码？</a></div></div><div class="reference" id="ref-33"><small>33</small><div>RESTful API 最佳实践
+ <a class="backref" href="/java/guide/status/">请求处理到哪一步，该返回什么状态码？</a><a class="backref" href="/java/guide/contract/">前后端联调前，接口样例要写到多细？</a></div></div></section><section id="ch-5"><div class="heading"><h2>数据库与持久化</h2><small>3 份</small></div><div class="reference" id="ref-44"><small>44</small><div>创建时间字段怎么命名
+ <a class="backref" href="/java/guide/dates/">创建时间用 created_at 还是 create_time？</a></div></div><div class="reference" id="ref-45"><small>45</small><div>GMT、UTC、时区和夏令时
+ <a class="backref" href="/java/guide/dates/">创建时间用 created_at 还是 create_time？</a></div></div><div class="reference" id="ref-43"><small>43</small><div>数据库设计规约
+ <a class="backref" href="/java/guide/schema-change/">表里加一个必填字段，要先想哪些兼容问题？</a></div></div></section><section id="ch-6"><div class="heading"><h2>日志与异常</h2><small>2 份</small></div><div class="reference" id="ref-37"><small>37</small><div>日志脱敏
+ <a class="backref" href="/java/guide/logs/">手机号和请求对象能直接打进日志吗？</a></div></div><div class="reference" id="ref-22"><small>22</small><div>异常规约
+ <a class="backref" href="/java/guide/exceptions/">catch 之后只打印一行日志，可以吗？</a></div></div></section><section id="ch-7"><div class="heading"><h2>安全开发</h2><small>3 份</small></div><div class="reference" id="ref-n437"><small>n437</small><div>OWASP 批量赋值防护
+ <a class="backref" href="/java/guide/binding/">怎样避免请求把管理员标记也改了？</a></div></div><div class="reference" id="ref-n312"><small>n312</small><div>OWASP REST 安全
+ <a class="backref" href="/java/guide/binding/">怎样避免请求把管理员标记也改了？</a></div></div><div class="reference" id="ref-n359"><small>n359</small><div>OWASP SQL 注入防护
+ <a class="backref" href="/java/guide/sql-params/">排序列名能像普通值一样绑定参数吗？</a></div></div></section><section id="ch-8"><div class="heading"><h2>测试与质量</h2><small>1 份</small></div><div class="reference" id="ref-p47-07"><small>p47-07</small><div>精简 Spring Boot 测试上下文
+ <a class="backref" href="/java/guide/test-scope/">测试很慢，每个用例都要启动 Spring 吗？</a></div></div></section><section id="ch-9"><div class="heading"><h2>Git 与代码评审</h2><small>3 份</small></div><div class="reference" id="ref-40"><small>40</small><div>Git 提交信息规范
+ <a class="backref" href="/java/guide/commit/">提交说明写什么，别人才能判断改动？</a></div></div><div class="reference" id="ref-28"><small>28</small><div>代码评审
+ <a class="backref" href="/java/guide/review/">收到代码评审请求，多久应该回应？</a></div></div><div class="reference" id="ref-29"><small>29</small><div>代码评审中的思考
+ <a class="backref" href="/java/guide/review/">收到代码评审请求，多久应该回应？</a></div></div></section><section id="ch-10"><div class="heading"><h2>前端与协作</h2><small>4 份</small></div><div class="reference" id="ref-F08"><small>F08</small><div>HTTP JSON API 规范
+ <a class="backref" href="/java/guide/contract/">前后端联调前，接口样例要写到多细？</a><a class="backref" href="/java/guide/types/">为了通过检查，把类型改成 any 可以吗？</a></div></div><div class="reference" id="ref-F05"><small>F05</small><div>TypeScript 编码规约
+ <a class="backref" href="/java/guide/types/">为了通过检查，把类型改成 any 可以吗？</a></div></div><div class="reference" id="ref-F03"><small>F03</small><div>CSS 编码规约
+ <a class="backref" href="/java/guide/css-scope/">改一个组件样式，为什么其他页面也变了？</a></div></div><div class="reference" id="ref-F01"><small>F01</small><div>通用编码规约
+ <a class="backref" href="/java/guide/css-scope/">改一个组件样式，为什么其他页面也变了？</a></div></div></section></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

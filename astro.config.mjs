@@ -11,7 +11,10 @@ export default defineConfig({
   trailingSlash: 'always',
   vite: { plugins: [tailwindcss()] },
   integrations: [mdx(), sitemap({
-    filter: (url) => !/\/(?:settings|tags|categories)(?:\/|$)/.test(new URL(url).pathname),
+    filter: (url) => {
+      const { pathname } = new URL(url);
+      return pathname !== '/java/' && !/\/(?:settings|tags|categories)(?:\/|$)/.test(pathname);
+    },
   })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
 });

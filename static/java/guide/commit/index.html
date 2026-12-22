@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>提交说明写什么，别人才能判断改动？ · Java 开发规范</title><meta name="description" content="写出具体改变，必要时加范围，把原因留在补充说明里。">
+ <link rel="canonical" href="https://bevelic.dev/java/guide/commit/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" aria-current="page">速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" >资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/guide/commit/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　提交说明写什么，别人才能判断改动？</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="spread reading"><article><div class="meta"><a class="" href="/java/topics/9/">Git 与代码评审</a><span>通用建议</span></div><div class="intro"><h1>提交说明写什么，别人才能判断改动？</h1><p>写出具体改变，必要时加范围，把原因留在补充说明里。</p></div>
+   <section class="widget" data-tool="commit">
+ <h2>写一条提交说明</h2><div class="inputs"><label>改动类型<select name="choice"><option value="fix">修复</option><option value="feat">新功能</option><option value="docs">文档</option><option value="test">测试</option><option value="refactor">重构</option><option value="chore">工程维护</option></select></label><label>模块（可选）<input value="order" maxlength="46" spellcheck="false"></label><label>改动说明<input value="修正重复计算运费的问题" maxlength="110" spellcheck="false"></label></div>
+ <div class="answer"><output aria-live="polite"></output><button class="copy" type="button">复制</button></div>
+ <p class="explain"></p></section>
+   <div class="prose"><p>“修复问题”没有告诉评审者修了哪里。可以写成 fix(order): 修正重复计算运费，再在说明中交代触发条件和验证方式。范围可选，已有仓库格式先沿用。</p>
+<p>一条提交尽量对应能说明白的变化。格式化、改名和行为调整混在一起，会让实际逻辑差异难以看清。提交之前重看差异，确认没有临时输出、测试数据或无关文件。工具可以帮助拼出格式，无法替你判断描述是否准确，也不能说明这次修改已经验证。</p>
+</div>
+   <div class="note"><strong>评审时看这里</strong><p>对照差异检查提交说明是否具体，并移除无关改动。</p></div>
+   <div class="tags"><button data-query="Git"># Git</button><button data-query="commit"># commit</button><button data-query="提交说明"># 提交说明</button><button data-query="scope"># scope</button><button data-query="subject"># subject</button></div>
+   <div class="heading"><h2>核对出处</h2><button id="share">复制本页链接</button></div><a class="ref" href="/java/library/#ref-40">40 · Git 提交信息规范</a></article><aside class="related"><div class="heading"><h2>发起代码评审</h2></div><a href="/java/guide/lint/" >Checkstyle 有警告，构建为什么还会通过？</a><a href="/java/guide/tests/" >写测试时，除了正常结果还要测什么？</a><a href="/java/guide/commit/" aria-current="page">提交说明写什么，别人才能判断改动？</a><a href="/java/guide/review/" >收到代码评审请求，多久应该回应？</a>
+    <a class="more" href="/java/check/#task-3">核对这项任务 <svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

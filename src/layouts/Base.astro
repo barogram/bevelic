@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import SiteNav from '../components/SiteNav.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import CodeCopy from '../components/CodeCopy.astro';
 import { brand } from '../lib/site';
@@ -7,7 +8,6 @@ interface Props { title?: string; description?: string; kind?: 'website' | 'arti
 const { title, description = brand.description, kind = 'website', noindex = false } = Astro.props;
 const name = title ? `${title} · ${brand.title}` : brand.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [{label:'文章',url:'/blog/'}, {label:'专题',url:'/topic/'}, {label:'VCC',url:'/vcc/'}, {label:'归档',url:'/archives/'}, {label:'关于',url:'/about/'}];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -41,7 +41,7 @@ const nav = [{label:'文章',url:'/blog/'}, {label:'专题',url:'/topic/'}, {lab
   <a class="skip" href="#main">跳到正文</a>
   <header class="site-header"><div class="frame header-inner">
     <a class="brand" href="/"><img class="brand-mark" src="/brand/favicon.svg" width="30" height="30" alt=""/>{brand.title}<span class="brand-english">Bevelic</span></a>
-    <div class="flex items-center gap-3 md:gap-5"><nav aria-label="主导航">{nav.map(({label,url}) => <a href={url} aria-current={Astro.url.pathname.startsWith(url) ? 'page' : undefined}>{label}</a>)}</nav><ThemeToggle/></div>
+    <div class="flex items-center gap-3 md:gap-5"><SiteNav/><ThemeToggle/></div>
   </div></header>
   <main id="main" class="frame"><slot /></main>
   <CodeCopy/>

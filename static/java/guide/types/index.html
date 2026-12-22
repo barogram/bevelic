@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>为了通过检查，把类型改成 any 可以吗？ · Java 开发规范</title><meta name="description" content="先弄清数据形状，给边界补类型和校验，再处理确实不确定的输入。">
+ <link rel="canonical" href="https://bevelic.dev/java/guide/types/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" aria-current="page">速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" >资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/guide/types/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　为了通过检查，把类型改成 any 可以吗？</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="spread reading"><article><div class="meta"><a class="" href="/java/topics/10/">前端与协作</a><span>通用建议</span></div><div class="intro"><h1>为了通过检查，把类型改成 any 可以吗？</h1><p>先弄清数据形状，给边界补类型和校验，再处理确实不确定的输入。</p></div>
+
+   <div class="prose"><p>接口返回值字段对不上时，改成 any 会让错误继续传到组件中。先对照真实响应，声明成功与失败两种结构，并在使用前按状态判断。</p>
+<p>来自外部或存储的数据还要检查实际内容，类型声明不能替代运行时校验。字段可能缺失就把可选性写清，避免靠不断增加断言压住提示。暂时无法完成改造时，缩小不确定类型的范围，记录原因和收敛位置。组件内部使用已经验证的数据，让显示逻辑更容易读和测试。</p>
+</div>
+   <div class="note"><strong>评审时看这里</strong><p>核对接口数据的可选字段与失败分支，检查类型断言是否掩盖真实不确定性。</p></div>
+   <div class="tags"><button data-query="TypeScript"># TypeScript</button><button data-query="any"># any</button><button data-query="类型"># 类型</button><button data-query="接口"># 接口</button><button data-query="前端"># 前端</button></div>
+   <div class="heading"><h2>核对出处</h2><button id="share">复制本页链接</button></div><a class="ref" href="/java/library/#ref-F05">F05 · TypeScript 编码规约</a><a class="ref" href="/java/library/#ref-F08">F08 · HTTP JSON API 规范</a></article><aside class="related"><div class="heading"><h2>前后端联调</h2></div><a href="/java/guide/contract/" >前后端联调前，接口样例要写到多细？</a><a href="/java/guide/types/" aria-current="page">为了通过检查，把类型改成 any 可以吗？</a><a href="/java/guide/css-scope/" >改一个组件样式，为什么其他页面也变了？</a><a href="/java/guide/status/" >请求处理到哪一步，该返回什么状态码？</a>
+    <a class="more" href="/java/check/#task-5">核对这项任务 <svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

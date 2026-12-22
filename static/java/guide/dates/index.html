@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>创建时间用 created_at 还是 create_time？ · Java 开发规范</title><meta name="description" content="同一套表先保持一致，再说明它记录的是哪一次事件。">
+ <link rel="canonical" href="https://bevelic.dev/java/guide/dates/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" aria-current="page">速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" >资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/guide/dates/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　创建时间用 created_at 还是 create_time？</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="spread reading"><article><div class="meta"><a class="" href="/java/topics/5/">数据库与持久化</a><span>通用建议</span></div><div class="intro"><h1>创建时间用 created_at 还是 create_time？</h1><p>同一套表先保持一致，再说明它记录的是哪一次事件。</p></div>
+
+   <div class="prose"><p>字段名不能替代含义说明。先确定记录创建指的是写入本表、业务创建，还是外部系统首次产生数据。导入历史数据时，这几个时间可能不同。</p>
+<p>黄山版使用 create_time、update_time，问答资料还讨论 created_at 等写法。已有系统先核对相邻表、对象映射和迁移脚本，再沿用相同风格。若要换名字，连同查询、导出和接口字段一起评估。时间格式、时区与精度另外约定，不要因为字段里带 time 就默认所有系统含义一致。</p>
+<table>
+<thead>
+<tr>
+<th>写法举例</th>
+<th>创建</th>
+<th>最后修改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>黄山版第 9 条</td>
+<td>create_time</td>
+<td>update_time</td>
+</tr>
+<tr>
+<td>常见的另一种约定</td>
+<td>created_at</td>
+<td>updated_at</td>
+</tr>
+</tbody>
+</table>
+</div>
+   <div class="note"><strong>评审时看这里</strong><p>核对时间字段的业务含义、同表命名风格、时区和精度说明。</p></div>
+   <div class="tags"><button data-query="创建时间"># 创建时间</button><button data-query="create_time"># create_time</button><button data-query="created_at"># created_at</button><button data-query="数据库"># 数据库</button><button data-query="命名"># 命名</button></div>
+   <div class="heading"><h2>核对出处</h2><button id="share">复制本页链接</button></div><a class="ref" href="/java/library/#ref-11">11 · Java 开发手册（黄山版）文本</a><a class="ref" href="/java/library/#ref-44">44 · 创建时间字段怎么命名</a><a class="ref" href="/java/library/#ref-45">45 · GMT、UTC、时区和夏令时</a></article><aside class="related"><div class="heading"><h2>修改表结构</h2></div><a href="/java/guide/dates/" aria-current="page">创建时间用 created_at 还是 create_time？</a><a href="/java/guide/schema-change/" >表里加一个必填字段，要先想哪些兼容问题？</a><a href="/java/guide/index/" >查询慢了，应该直接给条件列加索引吗？</a><a href="/java/guide/test-scope/" >测试很慢，每个用例都要启动 Spring 吗？</a>
+    <a class="more" href="/java/check/#task-1">核对这项任务 <svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

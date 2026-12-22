@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>怎样避免请求把管理员标记也改了？ · Java 开发规范</title><meta name="description" content="请求对象只暴露允许客户端修改的字段，并单独检查操作权限。">
+ <link rel="canonical" href="https://bevelic.dev/java/guide/binding/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" aria-current="page">速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" >资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/guide/binding/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　怎样避免请求把管理员标记也改了？</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="spread reading"><article><div class="meta"><a class="" href="/java/topics/7/">安全开发</a><span>通用建议</span></div><div class="intro"><h1>怎样避免请求把管理员标记也改了？</h1><p>请求对象只暴露允许客户端修改的字段，并单独检查操作权限。</p></div>
+   <section class="widget"><h2>什么是批量赋值？</h2><div class="switch"><button data-lang="0" aria-pressed="true">中文</button><button data-lang="1" aria-pressed="false">英文</button><button data-lang="2" aria-pressed="false">对照</button></div><p id="zh">如果框架把请求里的同名参数自动写进对象，调用者就可能改到表单上根本没有的字段。单独定义输入对象，只保留允许修改的属性。</p><p id="en" lang="en" hidden>When a framework automatically binds request parameters to matching object properties, a caller may change fields that never appear on the form. Define a separate input type with only the properties the caller may edit.</p><small>本站双语释义 · 参考 OWASP 批量赋值防护</small></section>
+   <div class="prose"><p>用户修改个人资料时，允许改昵称不代表允许改角色或管理员标记。接收请求的 DTO 只声明可写字段，敏感属性由服务端根据业务规则维护。</p>
+<p>绑定对象字段较多时，明确允许写入的字段。只列几个禁止字段，后续新属性容易漏掉。再检查当前用户是否有权修改这条记录，字段限制本身无法判断对象归属。评审时构造一次额外提交敏感字段的请求，确认它不会改变持久化结果，并覆盖修改他人记录的情况。</p>
+</div>
+   <div class="note"><strong>评审时看这里</strong><p>验证额外敏感字段不会生效，且对象和操作授权都已检查。</p></div>
+   <div class="tags"><button data-query="DTO"># DTO</button><button data-query="批量赋值"># 批量赋值</button><button data-query="MassAssignment"># MassAssignment</button><button data-query="字段白名单"># 字段白名单</button></div>
+   <div class="heading"><h2>核对出处</h2><button id="share">复制本页链接</button></div><a class="ref" href="/java/library/#ref-n437">n437 · OWASP 批量赋值防护</a><a class="ref" href="/java/library/#ref-n312">n312 · OWASP REST 安全</a></article><aside class="related"><div class="heading"><h2>准备新模块</h2></div><a href="/java/guide/layers/" >模块已经拆开，为什么改一个功能还牵动全项目？</a><a href="/java/guide/bom/" >导入 BOM 以后还要写 dependencies 吗？</a><a href="/java/guide/methods/" >查询方法名要先表达什么？</a><a href="/java/guide/binding/" aria-current="page">怎样避免请求把管理员标记也改了？</a>
+    <a class="more" href="/java/check/#task-4">核对这项任务 <svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

@@ -131,7 +131,7 @@ html[data-theme="dark"] {
   .brand-english { display:none; }
   .header-inner { padding-block:.6rem; }
 }
-@media (max-width: 23rem) {
+@media (max-width: 26rem) {
   .header-inner > div { width:100%; justify-content:space-between; }
 }
 

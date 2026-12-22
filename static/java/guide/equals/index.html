@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>对象放进 Set 后，为什么看起来重复？ · Java 开发规范</title><meta name="description" content="检查业务相等条件，并同时维护 equals 与 hashCode。">
+ <link rel="canonical" href="https://bevelic.dev/java/guide/equals/">
+ <meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/java/style.css">
+ <script src="/java/theme.js"></script><script type="module" src="/java/app.mjs"></script>
+ <script type="module" src="/java/tools.mjs"></script>
+ </head><body data-base="/java/"><a class="skip" href="#main">跳到正文</a>
+ <header><div class="frame header">
+ <a href="/java/" class="brand" aria-label="Java 开发规范速查"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><rect x="1" y="2" width="29" height="30" rx="5" fill="currentColor"/><path d="M9 2v24m20 0H6q-4 0-4 3h28" stroke="var(--paper)" stroke-width="1.5"/><path d="M17 2h7v16l-3.5-3-3.5 3z" fill="var(--paper)"/></svg><span>Java 开发规范</span></a>
+ <nav><a href="/java/" aria-current="page">速查</a><a href="/java/tasks/" >按任务查</a><a href="/java/check/" >检查清单</a><a href="/java/library/" >资料索引</a><a href="/java/terms/" >中英术语</a></nav>
+ <div class="actions">
+ <div class="scopes" aria-label="切换手册"><a href="/java/guide/equals/" aria-current="page">通用规范</a><a href="/java/team/" >公司内部</a></div>
+ <a class="blog-home" href="https://bevelic.dev/" aria-label="返回博客首页" title="返回博客首页"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+
+ </div></div></header>
+ <main id="main" class="frame">
+ <div class="subhead"><span><a href="/java/">通用规范</a>　/　对象放进 Set 后，为什么看起来重复？</span><section class="finder" aria-label="站内检索"><div class="bar"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18l4 4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0"/></svg><input type="search" id="q" aria-label="搜索当前手册" aria-controls="results" aria-keyshortcuts="/" placeholder="搜问题、代码、术语或资料编号" autocomplete="off" spellcheck="false"><kbd>/</kbd></div><section id="results" hidden aria-label="搜索结果"></section></section></div>
+ <div class="spread reading"><article><div class="meta"><a class="" href="/java/topics/2/">Java 编码</a><span>手册约定</span></div><div class="intro"><h1>对象放进 Set 后，为什么看起来重复？</h1><p>检查业务相等条件，并同时维护 equals 与 hashCode。</p></div>
+
+   <div class="prose"><p>两个对象的字段值一样，Set 也不一定认为它们相等。先决定哪些字段能代表这个对象的身份，再检查 equals 与 hashCode 是否使用一致的条件。</p>
+<p>例如，订单对象按订单号判等，就不应让 hashCode 依赖会变化的备注。对象作为 Map 的键后，参与计算的字段变化，后续查找可能出错。评审时补一组相同业务键的对象测试，再查不同键的情况。不要为了让测试变绿，把所有字段机械地塞进判等方法。</p>
+</div>
+   <div class="note"><strong>评审时看这里</strong><p>检查 equals 与 hashCode 的条件一致，并测试重复业务键和可变字段。</p></div>
+   <div class="tags"><button data-query="Set"># Set</button><button data-query="Map"># Map</button><button data-query="equals"># equals</button><button data-query="hashCode"># hashCode</button><button data-query="集合"># 集合</button></div>
+   <div class="heading"><h2>核对出处</h2><button id="share">复制本页链接</button></div><a class="ref" href="/java/library/#ref-12-07">12-07 · 集合处理</a></article><aside class="related"><div class="heading"><h2>本章问题</h2></div><a href="/java/guide/methods/" >查询方法名要先表达什么？</a><a href="/java/guide/equals/" aria-current="page">对象放进 Set 后，为什么看起来重复？</a><a href="/java/guide/collection-remove/" >遍历集合时怎样删掉不需要的元素？</a><a href="/java/guide/threads/" >后台任务越来越慢，先查线程池哪几项？</a>
+    <a class="more" href="/java/tasks/">按任务查 <svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></aside></div></main>
+ <footer class="frame"><a href="/java/">北纬海狸 · Java 开发规范</a><a href="/java/map/">网站地图</a><a href="https://bevelic.dev/">返回博客首页</a></footer>
+ <div role="status" id="toast" hidden></div></body></html>

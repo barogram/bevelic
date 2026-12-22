@@ -1,0 +1,52 @@
+---
+const current = (url: string) => Astro.url.pathname.startsWith(url) ? 'page' : undefined;
+---
+<nav aria-label="主导航">
+  <a href="/blog/" aria-current={current('/blog/')}>文章</a>
+  <a href="/topic/" aria-current={current('/topic/')}>专题</a>
+  <a href="/archives/" aria-current={current('/archives/')}>归档</a>
+  <details class="nav-more">
+    <summary>更多</summary>
+    <div class="nav-links">
+      <a href="/vcc/" aria-current={current('/vcc/')}>VCC 业务</a>
+      <a href="/java/" aria-current={current('/java/')}>Java 规范</a>
+    </div>
+  </details>
+  <a href="/about/" aria-current={current('/about/')}>关于</a>
+</nav>
+
+<style>
+  .nav-more { position: relative; font-size: .92rem; color: var(--muted); }
+  summary { display: flex; align-items: center; gap: .4rem; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ''; width: .38rem; height: .38rem; border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0; transform: translateY(-.1rem) rotate(45deg);
+  }
+  [open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+  summary:hover, [open] summary, .nav-more:has([aria-current]) summary { color: var(--accent); }
+  .nav-links {
+    position: absolute; z-index: 5; top: calc(100% + .65rem); right: 0;
+    min-width: 8rem; padding: .3rem; border: 1px solid var(--line); border-radius: .6rem;
+    background: var(--paper); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 12%);
+  }
+  .nav-links a { display: block; padding: .6rem .75rem; border-radius: .35rem; white-space: nowrap; }
+  .nav-links a:is(:hover, :focus-visible, [aria-current]) { background: var(--wash); color: var(--accent); }
+</style>
+
+<script>
+  const more = document.querySelector<HTMLDetailsElement>('.nav-more');
+  if (more) {
+    const closeOutside = (event: Event) => {
+      if (more.open && event.target instanceof Node && !more.contains(event.target)) more.open = false;
+    };
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    more.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && more.open) {
+        more.open = false;
+        more.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>
