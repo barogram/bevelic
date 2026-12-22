@@ -323,8 +323,20 @@
   .drawer-mask.open { display: block; }
   body.drawer-open { overflow: hidden; }
 
-  /* Mobile */
-  .mobile-top { display: none; }
+  /* Reader toolbar */
+  .home-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none; line-height: 1.5; padding: 7px 12px;
+    background: var(--surface);
+  }
+  .home-link:hover { color: var(--accent); background: var(--accent-soft); }
+  .mobile-top { position: absolute; top: 18px; right: 24px; }
+  @media (min-width: 1320px) {
+    .mobile-top { position: fixed; z-index: 25; }
+  }
+  @media (min-width: 921px) {
+    .mobile-top > :not(.home-link) { display: none; }
+  }
   @media (max-width: 920px) {
     body { overflow-x: clip; }
     .sidebar {
@@ -359,9 +371,11 @@
       background: var(--surface); border-bottom: 1px solid var(--border); z-index: 28;
     }
     .mobile-top-title {
-      font-size: 14.5px; font-weight: 600; color: var(--ink);
+      flex: 1; font-size: 14.5px; font-weight: 600; color: var(--ink);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .home-link { padding: 7px; }
+    .home-link span { display: none; }
     .toggle-rail { display: none !important; }
     .tab-bar {
       flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -401,6 +415,12 @@
   <button class="icon-btn" onclick="openDrawer()">目录</button>
   <span class="mobile-top-title">VCC 虚拟信用卡业务入门</span>
   <button class="icon-btn" id="mobileThemeBtn" onclick="toggleTheme()">深色</button>
+  <a class="icon-btn home-link" href="/" aria-label="返回首页" title="返回首页">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/>
+    </svg>
+    <span>返回首页</span>
+  </a>
 </div>
 <div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
 
