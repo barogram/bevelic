@@ -1,7 +1,7 @@
 ---
-title: "Windows Terminal + PowerShell 7 美化与效率增强实战"
+title: "我的 Windows Terminal 和 PowerShell 7 配置"
 pubDatetime: "2026-04-13T19:39:43+08:00"
-description: "从原生 PowerShell 到具备历史预测、自动补全、Git 实时监控的高颜值终端，完整配置过程与踩坑记录"
+description: "把 Git 分支放进提示符，用输入历史补全命令，再把主题文件存到本地。"
 slug: "20260413-windows-terminal-powershell-7-mei-hua-yu-xiao-lu-zeng-qiang-shi-zhan"
 legacyPath: "/2026/04/13/20260413-windows-terminal-powershell-7-mei-hua-yu-xiao-lu-zeng-qiang-shi-zhan/"
 tags: ["CLI", "PowerShell", "Windows-Terminal", "Oh-My-Posh"]
@@ -11,15 +11,13 @@ recordedOn: "2026-04-13"
 retrospective: false
 ---
 
-用了一段时间 macOS 的 iTerm2 + Zsh 之后，切回 Windows 总觉得终端差点意思。不是功能不够，是开箱体验太素了——纯黑背景白字，没有任何视觉反馈，Git 状态得手动敲命令才能看到。
+从 Mac 切回 Windows，我最不习惯的是提示符里看不到 Git 分支。为了确认自己在哪个分支上，得再敲一条命令。我还想把历史命令补全和常用的快捷函数一起搬过来。
 
-最近重新把 Windows Terminal + PowerShell 7 捋了一遍，把效率插件和美化都配上了。记录一下过程，也给同样在 Windows 上做开发的同学一个参考。
+## 终端和 Shell
 
-## 选型没什么好纠结的
+Windows Terminal 支持多标签、GPU 渲染和 Unicode，正好能显示主题里的图标。
 
-终端模拟器直接用 Windows Terminal，多标签、GPU 渲染、Unicode 支持都有，微软自己维护的，没什么可挑的。
-
-Shell 选 PowerShell 7，不选系统自带的 5.1。原因很简单：5.1 太老，PSGallery 上不少新模块装不上。两者共存互不影响——PowerShell 7 的可执行文件叫 `pwsh.exe`，不会覆盖系统的 `powershell.exe`。
+我在系统自带的 PowerShell 5.1 里装不上几个 PSGallery 模块，就另外装了 PowerShell 7。新版用 `pwsh.exe`，原来的 `powershell.exe` 还在。
 
 ## 装基础软件
 
@@ -35,11 +33,11 @@ winget install JanDeDobbeleer.OhMyPosh.Fonts
 
 装完字体还有一步：**Windows Terminal → 设置 → PowerShell 配置文件 → 外观 → 字体 → 改成 `JetBrainsMono Nerd Font Mono`**。
 
-不改这个，后面所有图标都是方块。别问我是怎么知道的。
+如果提示符里只剩一排方块，先检查当前配置文件选的字体。
 
 ## 配置 Oh My Posh 主题
 
-Oh My Posh 默认从 GitHub 拉主题文件。国内网络你懂的，经常要么巨慢要么直接 `CONFIG NOT FOUND`。
+我这里从 GitHub 加载主题经常要等很久，有时还会报 `CONFIG NOT FOUND`。
 
 我的做法是把主题文件存本地，彻底不依赖网络：
 
@@ -105,7 +103,7 @@ function glog {
 }
 ```
 
-有两个点值得说一下：
+下面两处设置影响我每天敲命令的习惯。
 
 **函数 vs Alias**：PowerShell 的 Alias 不支持参数传递。写 `set-alias gs git status` 看着没问题，但你想 `gs -s` 传个参数过去就直接报错。用 `function` 就没这个限制，`$args` 会把所有参数透传。
 
@@ -145,18 +143,16 @@ git reset --hard origin/main
 
 ---
 
-## 踩过的坑
+## 提示符没变，先查哪儿
 
-1. **字体方块问题**：前面说了，这是最常见的坑。看到方块第一反应别去查 Oh My Posh，先查字体设置。
+如果 Git 分支前面显示的是方块，先看 Windows Terminal 给当前配置选了哪种字体。分支名能显示出来，说明提示符至少跑起来了。
 
-2. **$PROFILE 路径搞混**：PowerShell 5.1 和 7 的配置文件路径不一样。5.1 在 `Documents\WindowsPowerShell\`，7 在 `Documents\PowerShell\`。如果两个都在用，记得分别配，或者干脆只用 7。
+如果连提示符都没变，我会在当前窗口里直接打印 `$PROFILE`。PowerShell 5.1 和 7 默认读的文件不同。把主题写进一个版本，打开另一个窗口，等多久也看不到。
 
-3. **PSReadLine 行为异常**：装完新版 PSReadLine 之后预测不生效，大概率是版本问题。`Get-Module PSReadLine` 看一下版本号，必要时卸了重装。
+只有历史预测不生效，就用 `Get-Module PSReadLine` 看当前会话实际加载了哪个版本。主题加载报错，再回头核对本地 JSON 的路径和语法。
 
-4. **主题 JSON 格式错误**：从 GitHub 下载的主题偶尔会带多余逗号导致解析失败。粘贴到本地文件后过一遍 JSON 校验，能省排查时间。
+## 本机和远程终端的区别
 
-## 总结
+这套配置当时花了我约 15 分钟。主题文件放到本地后，打开终端就不用等下载了。
 
-配一次大概 15 分钟，之后就一直能用。主题和字体本地化之后没有网络加载延迟，PSReadLine 的历史预测减少了大量重复输入，posh-git 让 Git 状态一目了然。如果你日常在 Windows 上写代码，这套配置值得花点时间搞一下。
-
-主要用 WSL 或 SSH 到远程开发的，美化效果对远程端不生效，但 PSReadLine 和快捷函数照样能用。
+切到 WSL 或通过 SSH 登录后，窗口和字体还是本机的，提示符却由那边的 Shell 决定。本机 PowerShell 里的函数和历史补全也不会自动带过去。

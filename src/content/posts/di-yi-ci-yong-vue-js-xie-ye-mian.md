@@ -1,7 +1,7 @@
 ---
-title: "第一次用 Vue.js 写页面"
+title: "第一次用 Vue.js 写管理后台"
 pubDatetime: "2020-09-17T00:38:27+08:00"
-description: "2020年第一次使用 Vue.js 开发前端页面，从后端到前端的转型经历"
+description: "我原来只用 jQuery 改过页面。这次得自己写组件、传数据，还得把路由串起来。"
 slug: "di-yi-ci-yong-vue-js-xie-ye-mian"
 legacyPath: "/2020/09/17/di-yi-ci-yong-vue-js-xie-ye-mian/"
 tags: ["JavaScript", "前端", "Vue"]
@@ -11,21 +11,11 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2020 年之前，我一直在写后端。前端？顶多也就是用 jQuery 糊弄一下。
+2020 年，我第一次用 Vue 写管理后台。之前一直写后端，改页面也就用过一点 jQuery。下面的例子后来按 Vue 3 的写法整理过。
 
-2020 年，我用 Vue 试着写一个管理后台。下文的例子按 Vue 3 的写法整理。
+## 为什么选 Vue
 
-于是我的前端之路开始了。
-
-## 为什么是 Vue
-
-当时主要考虑了三个框架：React、Vue、Angular。
-
-- Angular：太重，学习曲线陡峭
-- React：Facebook 的，JSX 语法一开始不太适应
-- Vue：国 人写的，文档中文友好，上手快
-
-这些示例用 Vue 3 展示组件和数据绑定。
+当时也看了 Angular 和 React。Angular 要学的东西有点多，React 的 JSX 我一时没适应。Vue 有中文文档，照着例子就能动手。
 
 ## 环境搭建
 
@@ -97,7 +87,7 @@ export default {
 
 ## 数据绑定
 
-Vue 的响应式是真的香。
+在输入框里改一个值，页面上用到它的地方也跟着变。
 
 ```javascript
 export default {
@@ -178,7 +168,7 @@ export const useUserStore = defineStore('user', {
 
 ## 踩过的坑
 
-### 坑1：响应式失效
+### 响应式失效
 
 ```javascript
 // 这样改数据，页面不会更新
@@ -188,13 +178,13 @@ this.user.name = '新名字'
 this.user = { ...this.user, name: '新名字' }
 ```
 
-### 坑2：组件通信
+### 组件通信
 
 - 父子通信：props + emit
 - 兄弟通信：EventBus / Pinia
 - 跨级通信：provide / inject
 
-### 坑3：生命周期
+### 生命周期
 
 ```
 created → mounted → updated → unmounted
@@ -202,13 +192,9 @@ created → mounted → updated → unmounted
 
 异步操作要在 mounted 之后执行。
 
-## 整体评价
+## 写完第一个后台
 
-Vue 上手确实快，文档清晰，生态也很完善。
-
-但我的 CSS 还是写得烂...每次都是调样式调半天。
-
-前后端分离是真趋势，2020 年之后，我开始认真补前端了。
+照着文档把数据和组件接起来倒是很快，最耗时间的还是 CSS。每次以为页面快写完了，调样式又得花半天。2020 年之后我才开始认真补前端。
 
 ## Vue 3 组合式 API
 

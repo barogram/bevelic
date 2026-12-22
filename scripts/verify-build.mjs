@@ -51,6 +51,13 @@ assert.equal(articles.length,46);
 assert.equal(newLinks.size,articles.length);
 const indexedLinks = new Set(content.map(item=>item.url));
 assert.equal(indexedLinks.size,content.length);
+for (const {url, date} of content) {
+  const [year, month] = date.split('-');
+  for (const period of [year, ...(month ? [year + '/' + month] : [])]) {
+    const archive = 'archives/' + period + '/index.html';
+    assert.ok(read(archive).includes(`href="${url}"`), `${url} missing from ${archive}`);
+  }
+}
 for (const url of newLinks) assert.ok(indexedLinks.has(url),url);
 assert.equal((read('rss.xml').match(/<item>/g)||[]).length,indexedLinks.size);
 const sitemap = readdirSync(root).filter(name=>/^sitemap-\d+\.xml$/.test(name)).map(read).join('');

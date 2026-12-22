@@ -1,11 +1,20 @@
-# Bevelic
+# 北纬海狸 · Bevelic
 
-我做 Java 后端开发，写过银行基础平台的告警和发布审计，也做过金融机构文件对账。做对账时，要逐笔比对机构明细和业务库，还要核对文件内的明细合计与汇总数；出了差异，要能找到具体哪一笔。做告警聚合时，我也关心类似的问题：合并后的通知，还能不能追到原始事件？
+我是 Barogram，做 Java 后端开发。这里是我的技术博客 [bevelic.dev](https://bevelic.dev/) 的源码。
 
-工作之外，我喜欢把自己反复遇到的问题做成工具。下面几个项目可以直接看代码：
+做机构对账时，我碰到过一个很容易说岔的问题。两边加起来都是 300 元，为什么还要逐笔查？[这篇笔记](https://bevelic.dev/blog/file-reconciliation-design/)用两笔交易解释了原因。后来我在银行做基础平台，也写了些关于[告警聚合](https://bevelic.dev/blog/alert-window-and-dedup/)和[网关发布审计](https://bevelic.dev/blog/release-audit-that-can-answer-questions/)的记录。
 
-- **[CFDeck](https://github.com/barogram/CFDeck)**：在电脑和 Android 手机上管理 Cloudflare。我可以查域名到期时间、改 DNS 记录，或看哪条 Tunnel 断了，不用在几个控制台之间来回找。
-- **[eoysky-common-utils](https://github.com/bevelic/eoysky-common-utils)**：早期写的 Java 公共库，封装 HTTP 请求、表单和 JSON 序列化，以及接口返回和分页结果。
-- **[Lyra](https://github.com/barogram/lyra)**：给自托管音乐库整理歌词、修正标签、查找重复曲目的 Python 工具。
+## 我写的工具
 
-我在 [北纬海狸](https://bevelic.dev/) 记录开发笔记和排查问题的过程。
+| 项目 | 用途 |
+| --- | --- |
+| [NeatMac](https://github.com/bevelic/NeatMac) | 检查 Mac 上的应用残留和开发缓存 |
+| [PhotoCleaner](https://github.com/bevelic/PhotoCleaner) | 把 iPhone 连拍的照片并排放大，挑出想留的一张 |
+| [Java Warden](https://github.com/bevelic/java-warden) | 让编程助手按 Java 项目的约定检查改动、跑测试 |
+| [CFDeck](https://github.com/barogram/CFDeck) | 在电脑或 Android 手机上管理 Cloudflare |
+| [Lyra](https://github.com/barogram/lyra) | 给本地曲库补歌词、改标签、找重复曲目 |
+| [MTeam-Genie](https://github.com/barogram/MTeam-Genie) | 用 Telegram 搜索 M-Team，管理 qBittorrent 任务 |
+
+## 改博客
+
+文章在 [src/content/posts](src/content/posts/)，首页和关于页共用[项目清单](src/data/projects.ts)。本地预览、写作和发布步骤见[维护说明](docs/README.md)。

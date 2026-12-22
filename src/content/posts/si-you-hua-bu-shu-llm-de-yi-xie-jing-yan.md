@@ -1,7 +1,7 @@
 ---
-title: "私有化部署 LLM 的一些经验"
+title: "在本地用 Ollama 跑大模型"
 pubDatetime: "2024-02-12T00:47:53+08:00"
-description: "本地部署大模型，Ollama + GPU 完整配置指南"
+description: "我在 Mac 和服务器上试过的部署方式，以及选模型时怎么算内存和显存。"
 slug: "si-you-hua-bu-shu-llm-de-yi-xie-jing-yan"
 legacyPath: "/2024/02/12/si-you-hua-bu-shu-llm-de-yi-xie-jing-yan/"
 tags: ["LLM", "Ollama", "私有化", "部署"]
@@ -12,12 +12,9 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2024 年，不想一直依赖 API，决定自己部署。
+2024 年，我想试试不调外部 API，手头的机器能跑多大的模型。
 
-原因：
-- API 费用越来越贵
-- 数据隐私考虑
-- 想本地调试和微调
+当时调 API 的花销越来越多。有些数据我又想留在本机，索性把调试和微调的环境也一起搭起来。
 
 ## 选型
 
@@ -185,13 +182,11 @@ python convert.py models/llama-2-70b/
 python quantize ./models/llama-2-70b/ggml-model-f16.gguf ./models/llama-2-70b/ggml-model-q4_0.gguf q4_0
 ```
 
-## 经验总结
+## 估算显存和限制访问范围
 
 ### 1. 显存不够就量化
 
-70B 模型 FP16 需要 140GB 显存，大部分机器跑不了。
-
-量化到 Q4_0，35GB，3090 就能跑。
+只粗算权重，70B 个参数按 FP16 存，每个占 2 字节，约 140 GB。按每个参数 4 位算，约 35 GB。实际用 Q4_0 还有额外开销，运行时也需要内存。只看这个估算值，不能判断一张 3090 能否装下整个模型。
 
 ### 2. 网络安全
 
@@ -220,5 +215,3 @@ location / {
 - 微调模型
 - RAG 接入
 - Agent 应用
-
-路还长，慢慢来。

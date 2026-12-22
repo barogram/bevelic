@@ -1,7 +1,7 @@
 ---
-title: "MCP 协议初识"
+title: "初识 MCP：模型怎么找到外部工具"
 pubDatetime: "2025-01-18T01:28:44+08:00"
-description: "Model Context Protocol 是什么？AI Agent 的新标准"
+description: "从工具声明到实际调用，看客户端和服务器各自要做什么。"
 slug: "mcp-xie-yi-chu-shi"
 legacyPath: "/2025/01/18/mcp-xie-yi-chu-shi/"
 tags: ["Agent", "MCP", "协议"]
@@ -12,11 +12,9 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-Anthropic 在 2024 年 11 月开源了 MCP（Model Context Protocol）。我用它理解一件事：应用怎样用同一种方式发现、连接和调用外部工具。
+Anthropic 在 2024 年 11 月开源了 MCP（Model Context Protocol）。我先拿读文件这个例子来理解它。客户端怎么知道有个工具能读文件？调用时该传哪些参数？
 
-## 解决什么问题
-
-AI Agent 如何安全地调用外部工具？
+## 两种接法
 
 ### 传统方式
 
@@ -68,11 +66,11 @@ def call_api(endpoint, data): ...
 - **MCP Server**：提供工具的服务
 - **MCP Client**：连接 Server
 
-## 优势
+## 客户端怎么认识一个新工具
 
 ### 1. 工具定义统一
 
-所有工具用同一个 schema：
+每个工具都要声明名字、用途和输入参数。比如下面这个读文件的工具。
 
 ```json
 {
@@ -88,12 +86,12 @@ def call_api(endpoint, data): ...
 }
 ```
 
-### 2. 安全沙箱
+### 2. 调用范围
 
 - 本地工具：文件、命令行
 - 远程工具：API 调用
 
-用户授权，透明可控。
+能发现一个工具，和用户同意这次调用，是两件事。实际使用时还要核对客户端的权限设置。
 
 ### 3. 动态发现
 
@@ -165,11 +163,3 @@ tools = client.list_tools()
 - **数据处理**：数据库查询、文件处理
 - **自动化**：工作流、脚本执行
 - **信息获取**：网页搜索、知识库
-
-## 未来
-
-MCP 可能会成为 AI Agent 的 USB-C。
-
-就像 USB-C 统一了设备接口，MCP 统一了 AI 与工具的接口。
-
-拭目以待。

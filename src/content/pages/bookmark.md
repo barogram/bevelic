@@ -1,23 +1,10 @@
 ---
-title: "收藏"
+title: "常用书签"
 path: "bookmark"
 comments: true
 ---
 
-> 本页面整理了我日常使用和收藏的技术资源
-
-## 常用工具
-
-- **GitHub**: 代码托管
-- **Stack Overflow**: 问题解决
-- **MDN**: Web 技术文档
-- **Docker Hub**: 镜像仓库
-
-## 学习资源
-
-- 持续更新中...
-
-## 灵感收集
-
-- 放在 Notion 里
-- 有空再整理
+- [GitHub](https://github.com/) · 看源码、查版本，遇到问题先搜仓库里的 Issues。
+- [Stack Overflow](https://stackoverflow.com/) · 用报错原文搜，留意答案对应的版本。
+- [MDN](https://developer.mozilla.org/zh-CN/) · 查浏览器支持哪些 CSS 属性和 Web API。
+- [Docker Hub](https://hub.docker.com/) · 拉镜像前先看标签和支持的平台。

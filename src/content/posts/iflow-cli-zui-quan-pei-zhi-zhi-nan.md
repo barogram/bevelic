@@ -1,7 +1,7 @@
 ---
-title: "iFlow CLI 配置：环境变量与模型选择"
+title: "iFlow CLI 配置：哪些值要加引号"
 pubDatetime: "2026-03-19T11:00:00+08:00"
-description: "iFlow CLI settings.json 完整配置说明，bool/string 类型不要搞混"
+description: "approvalMode 用字符串，sandbox 和 autoAccept 用布尔值。附环境变量、模型选择和字段类型表。"
 slug: "iflow-cli-zui-quan-pei-zhi-zhi-nan"
 legacyPath: "/2026/03/19/iflow-cli-zui-quan-pei-zhi-zhi-nan/"
 tags: ["CLI", "配置", "MCP", "iFlow", "AI工具"]
@@ -10,8 +10,6 @@ topic: "devops"
 recordedOn: "2026-03-19"
 retrospective: false
 ---
-
-## iFlow CLI 最全配置指南 — 踩坑后整理的正确版本
 
 写 iFlow 配置时，我先查字段类型。`true` 和 `false` 有时是字符串，有时是布尔值；类型写错，现象不一定直接指向这一行。
 
@@ -33,7 +31,7 @@ retrospective: false
 
 ---
 
-## 执行模式（关键！）
+## 执行模式
 
 ```json
 "approvalMode": "yolo",
@@ -137,7 +135,7 @@ retrospective: false
 
 ---
 
-## MCP 服务器（重点）
+## MCP 服务器
 
 ```json
 "mcpServers": {
@@ -307,7 +305,7 @@ retrospective: false
 
 ## 完整模板
 
-把 `[YOUR_XXX]` 全部替换成你自己的值，就是一个可直接使用的完整配置：
+这份模板里用 `[YOUR_XXX]` 标了需要替换的位置。先按自己的版本核对字段，只留下实际要用的部分。
 
 ```json
 {
@@ -412,7 +410,7 @@ retrospective: false
 
 ---
 
-## 类型对照表（防止再踩坑）
+## 字段类型对照表
 
 | 参数 | 类型 | 常见错误 |
 |------|------|---------|

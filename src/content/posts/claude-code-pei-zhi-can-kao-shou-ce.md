@@ -1,7 +1,7 @@
 ---
-title: "Claude Code 配置参考手册"
+title: "Claude Code 配置速查"
 pubDatetime: "2026-03-30T10:00:00+08:00"
-description: "基于 SchemaStore Claude Code Settings Schema 的完整配置参考，涵盖权限、MCP、Hooks、沙箱等核心配置项。"
+description: "按字段查 settings.json 里的权限、MCP、Hooks 和沙箱设置，文末有一份脱敏示例。"
 slug: "claude-code-pei-zhi-can-kao-shou-ce"
 legacyPath: "/2026/03/30/claude-code-pei-zhi-can-kao-shou-ce/"
 tags: ["AI", "Claude", "配置"]
@@ -12,25 +12,7 @@ recordedOn: "2026-03-30"
 retrospective: false
 ---
 
-> 本手册基于 [SchemaStore Claude Code Settings Schema](https://www.schemastore.org/claude-code-settings.json) 编写
-
-## 目录
-
-1. [核心配置](#1-核心配置)
-2. [环境变量](#2-环境变量)
-3. [权限配置](#3-权限配置)
-4. [MCP 服务器配置](#4-mcp-服务器配置)
-5. [Hooks 配置](#5-hooks-配置)
-6. [归属与 Git 配置](#6-归属与-git-配置)
-7. [输出与界面定制](#7-输出与界面定制)
-8. [沙箱配置](#8-沙箱配置)
-9. [内存与上下文](#9-内存与上下文)
-10. [认证与登录](#10-认证与登录)
-11. [插件与市场](#11-插件与市场)
-12. [团队协作](#12-团队协作)
-13. [思考与响应](#13-思考与响应)
-
----
+我照着 [SchemaStore 的 Claude Code 配置定义](https://www.schemastore.org/claude-code-settings.json) 整理了这份速查表。查单个字段可以直接搜名字。文末是我在 2026 年 3 月用的配置，里面的权限和路径要按自己的环境核对。
 
 ## 1. 核心配置
 
@@ -387,7 +369,7 @@ Hooks 允许在特定事件前后执行自定义命令。
 
 ---
 
-## 快速参考：最大权限配置要点
+## 哪些设置会放宽权限
 
 1. **`permissions.defaultMode: "bypassPermissions"`** - 绕过所有权限提示
 2. **`permissions.allow`** - 包含所有工具和 `mcp__.*`
@@ -408,9 +390,9 @@ Hooks 允许在特定事件前后执行自定义命令。
 
 ---
 
-## 附录：settings.json 完整配置（脱敏版）
+## 我当时的 settings.json（已脱敏）
 
-以下为本人实际使用的 `~/.claude/settings.json` 配置，API Key 等敏感信息已做脱敏处理：
+这是我当时的 `~/.claude/settings.json`，API Key 等敏感值已隐去。
 
 ```json
 {

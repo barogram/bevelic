@@ -3,12 +3,17 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Comments from '../components/Comments.astro';
 import PostList from '../components/PostList.astro';
-import { posts, shortDate, seriesLabels, topicLabels, tagSlug, type Post } from '../lib/posts';
+import { posts, period, seriesLabels, topicLabels, tagSlug, type Post } from '../lib/posts';
 import legacy from '../data/legacy.json';
 export async function getStaticPaths() {
   const entries = await posts();
   const pages = (await getCollection('pages')).map(page => ({params:{path:page.data.path}, props:{page, entries:[] as Post[]}}));
-  const names = new Set([...legacy.listing, ...Object.keys(topicLabels).map(topic => `topic/${topic}`), ...entries.flatMap(post => post.data.tags.map(tag => `tags/${tagSlug(tag)}`))]);
+  const archives = entries.flatMap(post => {
+    const date = period(post);
+    const year = `archives/${date.slice(0, 4)}`;
+    return date.length >= 7 ? [year, `${year}/${date.slice(5, 7)}`] : [year];
+  });
+  const names = new Set([...legacy.listing, ...archives, ...Object.keys(topicLabels).map(topic => `topic/${topic}`), ...entries.flatMap(post => post.data.tags.map(tag => `tags/${tagSlug(tag)}`))]);
   return [...pages, ...[...names].map(path => ({params:{path}, props:{page:undefined, entries}}))];
 }
 const { page, entries } = Astro.props as { page?: CollectionEntry<'pages'>; entries: Post[] };
@@ -17,7 +22,7 @@ const [kind, ...parts] = path.split('/');
 const name = parts.at(-1) ?? '';
 const tagNames = new Map(entries.flatMap(p => p.data.tags).map(tag => [tagSlug(tag),tag]));
 const groups = entries.reduce<Record<string, Post[]>>((acc, post) => {
-  const year = shortDate(post).slice(0,4);
+  const year = period(post).slice(0,4);
   (acc[year] ||= []).push(post);
   return acc;
 }, {});
@@ -31,7 +36,7 @@ const title = page?.data.title || ({
 const rendered = page ? await render(page) : null;
 const Content = rendered?.Content;
 const selected = name ? entries.filter(p => ({
-  archives: shortDate(p).startsWith(parts.join('-')),
+  archives: period(p).startsWith(parts.join('-')),
   topics: p.data.topic === name,
   tags: p.data.tags.some(t => tagSlug(t) === name),
   categories: parts.every(part => p.data.categories.includes(part)),
@@ -42,8 +47,8 @@ const categories = legacy.listing.filter(s => s.startsWith('categories/') && s.s
 <Base title={title} noindex={['settings', 'tags', 'categories'].includes(kind)}>
 <header class="page-heading">
   <h1>{title}</h1>
-  {kind === 'archives' && !name && <p class="lede">沿用旧站的归档年份，后补文章注明整理背景。项目复盘的实践时间见各篇正文。</p>}
-  {kind === 'topic' && !name && <p class="lede">把在不同时间写过、但可以接着读的文章放在一起。</p>}
+  {kind === 'archives' && !name && <p class="lede">标有「回顾」的文章按旧笔记或事件发生的时间归档。点开文章可以看到整理日期。</p>}
+  {kind === 'topic' && !name && <p class="lede">选一个方向看全部文章，或往下读同一系列的几篇笔记。</p>}
 </header>
 {Content && <article class="article"><div class="prose"><Content/></div>
   {page?.data.comments && <Comments path={`/${page.data.path}/`}/>}
@@ -55,15 +60,15 @@ const categories = legacy.listing.filter(s => s.startsWith('categories/') && s.s
   </>)}
 {kind === 'topic' && (name ? <PostList entries={selected}/> :
   <>
+    <nav class="tags" aria-label="全部专题">{Object.entries(topicLabels).map(([id,label]) => <a id={id} href={`/topic/${id}/`}>{label} · {entries.filter(p => p.data.topic === id).length}</a>)}</nav>
     {Object.entries(seriesLabels).map(([id,label]) => <section class="archive-group" id={id}>
       <h2>{label}</h2><PostList entries={entries.filter(p => p.data.series === id)} descriptions={false}/>
     </section>)}
-    <nav class="tags" aria-label="全部专题">{Object.entries(topicLabels).map(([id,label]) => <a id={id} href={`/topic/${id}/`}>{label}</a>)}</nav>
   </>)}
 {kind === 'tags' && (name ? <PostList entries={selected}/> :
   <ul class="tags">{tags.map(([slug,label]) => <li><a href={`/tags/${encodeURIComponent(slug)}/`}>{label}</a></li>)}</ul>)}
 {kind === 'categories' && (name ? <PostList entries={selected}/> :
   <ul class="tags">{categories.map(category => <li><a href={`/${category}/`}>{category.split('/').at(-1)}</a></li>)}</ul>)}
-{kind === 'wiki' && <div class="prose"><p>旧站的探索栏目仍可浏览：</p><ul><li><a href="/explore/">探索</a></li><li><a href="/bookmark/">收藏</a></li></ul></div>}
-{kind === 'settings' && <div class="prose"><p>评论区暂时关闭。可用阅读器订阅 <a href="/rss.xml">RSS</a>。</p></div>}
+{kind === 'wiki' && <div class="prose"><p>我在研究的问题和常用的资料都放在这里。</p><ul><li><a href="/explore/">探索</a></li><li><a href="/bookmark/">收藏</a></li></ul></div>}
+{kind === 'settings' && <div class="prose"><p>评论暂时关闭。想收到新文章，可以订阅 <a href="/rss.xml">RSS</a>。</p></div>}
 </Base>

@@ -6,11 +6,11 @@ const entries = await posts();
 ---
 <Base title="技术博客">
   <header class="page-heading">
-    <p class="eyebrow">Notes</p><h1>技术博客</h1>
-    <p class="lede">一共 {entries.length} 篇。按旧站归档时间排序。较早的回顾笔记只显示年份，项目复盘会另注明实践背景。</p>
+    <h1>全部文章</h1>
+    <p class="lede">共 {entries.length} 篇，按归档时间从新到旧排列。「回顾」按文中事件或旧笔记的时间排列。</p>
   </header>
   <form role="search" class="search" id="blog-search" hidden>
-    <label for="query">搜索文章</label><input id="query" name="q" type="search" placeholder="如：对账、Kafka、软件发布" autocomplete="off"/>
+    <label for="query">搜标题、标签和正文</label><input id="query" name="q" type="search" placeholder="试试「对账」或「Kafka」" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"/>
     <button type="submit">搜索</button>
   </form>
   <p id="search-status" role="status"></p>
@@ -44,17 +44,17 @@ const entries = await posts();
           const text = [p.title, p.description, p.text].join(' ').toLowerCase();
           return words.every(word => text.includes(word));
         });
-        status.textContent = hits.length ? `找到 ${hits.length} 篇文章` : '没有找到匹配的文章。';
+        status.textContent = hits.length ? `找到 ${hits.length} 篇文章` : '没找到相关文章，试试更短的关键词。';
         full.hidden = true; result.hidden = false;
         result.replaceChildren(...hits.map(p => {
           const row = document.createElement('li');
           const a = document.createElement('a'); a.className = 'post-title'; a.href = p.url; a.textContent = p.title;
-          const date = document.createElement('time'); date.dateTime = p.date; date.textContent = p.date;
+          const date = document.createElement('time'); date.dateTime = p.date; date.textContent = p.date.length < 10 ? `${p.date} · 回顾` : p.date;
           row.append(a, date); return row;
         }));
       } catch {
         if (current !== revision) return;
-        full.hidden = false; result.hidden = true; status.textContent = '搜索暂不可用，可以继续浏览全部文章。';
+        full.hidden = false; result.hidden = true; status.textContent = '搜索暂时用不了，下面是全部文章。';
       }
     }
     form.addEventListener('submit', e => {e.preventDefault(); void search();});

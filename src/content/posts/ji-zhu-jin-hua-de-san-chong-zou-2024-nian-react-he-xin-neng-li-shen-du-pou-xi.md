@@ -1,7 +1,7 @@
 ---
 title: "2024 年的 React 笔记：Compiler、Hooks 和类型"
 pubDatetime: "2024-05-09T01:46:26+08:00"
-description: "2024年React技术栈围绕编译器革新、Hooks范式和TypeScript深度融合三大核心能力持续进化，推动前端开发向更高性能、更强可维护性和更优开发体验迈进。"
+description: "编译器能省掉哪些手写优化？Hooks 为什么要按顺序调用？再看几个用 TypeScript 检查组件参数的例子。"
 slug: "ji-zhu-jin-hua-de-san-chong-zou-2024-nian-react-he-xin-neng-li-shen-du-pou-xi"
 legacyPath: "/2024/05/09/ji-zhu-jin-hua-de-san-chong-zou-2024-nian-react-he-xin-neng-li-shen-du-pou-xi/"
 tags: ["Hooks", "TypeScript", "前端"]
@@ -12,21 +12,11 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2024 年我关注 React 的三个问题：编译器能省下哪些手写优化，Hooks 为什么要求按固定顺序调用，TypeScript 的类型又该在哪里收紧。
+React 19 稳定版发布前后，我最想知道的是，原来写在组件里的缓存逻辑，有多少能交给 React Compiler？
 
-## 一、React 19：编译器革新与性能新纪元
+## React Compiler 能省掉哪些代码
 
-### 聊聊这个让人又爱又恨的编译器
-
-React 19 稳定版发布前后，我最感兴趣的是 React Compiler。它把一部分原本手写的 memoization 交给编译器。
-
-结果实际用下来，嘿，真香。
-
-**React Compiler 到底香在哪？**
-
-首先咱们得搞清楚，React Compiler 到底解决了什么问题。咱们都知道，传统React的渲染流程是这样的：state变化 → 触发Re-render → Virtual DOM Diff → 真实DOM更新。这套流程本身没问题，但问题在于——它太“勤快”了。有时候咱们只是改了某个组件的props，整个组件树都要重新渲染一遍，浪费了大量计算资源。
-
-React Compiler 的核心思路是：**让React自己学会“偷懒”**。它通过静态分析代码，自动推断出哪些组件在哪些情况下不需要重新渲染。这相当于给React装了一个“智能大脑”，它能自己判断：“哎，这个props其实没变，不需要重新渲染这个组件。”
+父组件重新渲染时，子组件也可能跟着再算一遍。过去我会手动缓存一些计算结果。Compiler 可以通过静态分析，找出一部分能复用的值。对照下面两段写法看，区别在这里。
 
 ```jsx
 // 没有Compiler的时候，咱们得手动优化
@@ -41,13 +31,11 @@ function MyComponent({ data }) {
 }
 ```
 
-当然啦，Compiler不是万能的。有些场景它可能判断不准，这时候咱们还是得手动用React.memo、useMemo、useCallback这些老朋友。
+有些组件我仍然会用 `React.memo` 或 `useMemo`。具体有没有必要，先看 Profiler 里哪一段花的时间多。
 
-### 并发渲染：让页面丝滑如德芙
+### 让输入框先响应
 
-如果说Compiler是“省电模式”，那并发渲染就是“高性能模式”。React 19对并发渲染的支持更加完善了，这意味着什么？意味着咱们可以同时渲染多个版本的UI，而且用户完全感知不到卡顿。
-
-举一个真实的场景：咱们有一个数据表格，里面有几千条数据。用户滚动表格的时候，如果还在进行搜索过滤，你会感觉到明显的卡顿。传统的解决方案是把这两个操作排队，一个一个来。但并发渲染允许我们“同时”做这两件事，React会自动调度优先级，让用户感觉不到任何延迟。
+表格有几千行时，每敲一个字都要重新筛选。输入框里的文字得马上变，表格晚一点刷新倒没关系。
 
 ```jsx
 import { useTransition, useState } from 'react';
@@ -81,15 +69,11 @@ function SearchableTable({ data }) {
 }
 ```
 
-这段代码看起来简单，但里面的门道很深。useTransition告诉React：“用户输入是紧急的，要立即响应；搜索结果更新不急，可以稍微等等。”这就是并发渲染的魅力所在。
+这里用 `useTransition` 把列表更新和输入框更新分开。继续打字时，React 可以先处理新的输入。
 
-### 服务端组件：前后端界限的重新定义
+### 博客详情页的数据放在哪儿查
 
-服务端组件（Server Components）这个概念，坦白说，刚出来的时候我是一脸问号的。咱们写了这么多年客户端组件冷不丁告诉我组件还能在服务端运行？
-
-但仔细想想，这玩意儿确实解决了痛点。
-
-想象一下：你要做一个博客详情页，需要展示文章内容、作者信息、相关文章推荐。文章内容要从数据库查，作者信息要从另一个API查，相关文章又要查一次。传统做法是客户端发三个请求，或者后端做个聚合API。但有了服务端组件，这些数据获取可以直接在服务端完成，一次性返回给客户端。
+一页文章要查正文、作者和相关推荐。可以让浏览器分三次请求，也可以写个接口一次返回。换成服务端组件，组件本身就能在服务端取数据。
 
 ```tsx
 // Server Component - 只在服务端运行
@@ -120,7 +104,7 @@ function LikeButton({ postId }) {
 }
 ```
 
-这样做的好处显而易见：减少了客户端的JavaScript体积，提升了首屏加载速度，对SEO也更友好。当然，服务端组件不是万能的，涉及到用户交互、浏览器API的还是得用客户端组件。
+取数据的代码留在服务端，浏览器要加载的 JavaScript 就少了。首屏能快多少，还得看这些查询要等多久。
 
 **开发者常见疑问：**
 
@@ -132,13 +116,9 @@ function LikeButton({ postId }) {
 
 ---
 
-## 二、Hooks体系：函数式范式的灵魂
+## 把状态和副作用放回组件里
 
-### Hooks是如何改变咱们写代码的方式的
-
-说Hooks是React最伟大的发明，我觉得一点不为过。在Hooks出现之前，咱们要想复用状态逻辑，只能用Render Props或者HOC（高阶组件）。写过的人都知道，那代码嵌套起来，简直就是“回调地狱”的兄弟。
-
-Hooks彻底改变了这一切。它让函数组件不仅可以渲染UI，还能“记住”状态。这就很炸裂了——一个普普通通的函数，突然之间就有了记忆。
+以前要在多个组件里复用状态逻辑，我会想到 Render Props 或高阶组件。下面用同一个例子，看看把状态放进函数组件后，哪些代码可以省掉。
 
 ```jsx
 // 没有Hooks的年代，类组件是这样的
@@ -175,13 +155,9 @@ function Counter() {
 }
 ```
 
-代码量少了一半不止，可读性还更强了。
+### useState 的连续更新
 
-### 那些你必须掌握的核心Hooks
-
-**useState：最基础的状态管理**
-
-这个咱们天天用，但有些细节可能你没注意到：
+同一个回调里连续更新状态时，要留意每次读到的值。
 
 ```jsx
 // 基础用法
@@ -197,9 +173,9 @@ const [data, setData] = useState(() => {
 });
 ```
 
-**useEffect：副作用的正确打开方式**
+### useEffect 为什么反复执行
 
-useEffect可能是React Hooks里最容易踩坑的一个了。我见过太多人把它写成“无限循环”：
+这里要留意依赖的粒度。`[data]` 比较对象引用，`[data.name]` 比较名字。父组件每次都传新对象时，即使名字没变，第一种写法也会重复执行。下面注释里说的死循环还需要额外条件，单凭这段代码不能断定会发生。
 
 ```jsx
 // ❌ 错误示例：每次渲染都会触发effect，形成死循环
@@ -234,9 +210,7 @@ function Component({ data }) {
 }
 ```
 
-**useContext：跨组件通信的正确方式**
-
-Context这个概念听起来很高大上，但用起来其实挺简单的：
+### 用 useContext 读共享数据
 
 ```tsx
 // 创建一个Context
@@ -265,9 +239,7 @@ function MyComponent() {
 }
 ```
 
-### 自定义Hooks：逻辑复用的终极武器
-
-当你发现自己在多个组件里写重复的逻辑时，就是该封装自定义Hooks的时刻了：
+### 把几处相同的逻辑提成自定义 Hook
 
 ```tsx
 // 一个实用的自定义Hook：监听窗口大小
@@ -307,24 +279,18 @@ function ResponsiveComponent() {
 **开发者常见疑问：**
 
 - Q: useEffect和useLayoutEffect有什么区别？
-  A: 简单说，useEffect是“异步”的，useLayoutEffect是“同步”的。useEffect在浏览器paint之后执行，useLayoutEffect在DOM更新后、浏览器paint前执行。所以当你需要做DOM测量（比如获取一个元素的尺寸、位置），或者需要同步修改DOM时，用useLayoutEffect。其他情况用useEffect就够了。
+  A: 要在浏览器绘制前测量 DOM 并调整布局，用 `useLayoutEffect`。普通同步任务通常用 `useEffect`。如果更新由点击等交互引起，后者也可能在绘制前执行。见 [React 对执行时机的说明](https://react.dev/reference/react/useEffect#caveats)。
 
 - Q: 自定义Hook怎么取名字？
   A: 惯例是名字以"use"开头，这样React才能正确识别它是一个Hook。其他的就和普通函数命名一样了，尽量做到“见名知意”。
 
 ---
 
-## 三、TypeScript：类型系统与React的深度融合
+## 用 TypeScript 写组件接口
 
-### 为什么2024年了咱们还在讨论TypeScript
+### 一个按钮接受哪些参数
 
-有人可能会说：“TypeScript有啥好聊的？不就是加个类型吗？”
-
-兄弟，如果你还是这种想法，说明你可能没在大项目里待过。
-
-TypeScript对React的提升，可不仅仅是“减少拼写错误”那么简单。它更像是一个“智能文档”，能让你的代码“自解释”；它也是一个“防护网”，能在编译时就 catch 到大部分低级错误。
-
-**Props类型：组件的“合同”**
+调用按钮组件时，哪些参数必填、点击回调接收什么值，直接看 Props 类型就知道。
 
 ```tsx
 // 定义一个Button组件，清晰明了地说明它需要什么
@@ -362,7 +328,7 @@ const Button: React.FC<ButtonProps> = ({
 // <Button label="Click me" onClick={() => {}} /> // ✅ 正常
 ```
 
-**State类型：状态管理的“说明书”**
+### 给 State 标类型
 
 ```tsx
 // 简单的数字状态
@@ -382,9 +348,7 @@ const [user, setUser] = useState<User | null>(null);
 const [items, setItems] = useState<Item[]>([]);
 ```
 
-### 泛型：让组件和Hooks更通用
-
-泛型是TypeScript最强大的特性之一，用好了能让你的代码复用性上一个台阶：
+### 用泛型复用组件和 Hook
 
 ```tsx
 // 一个泛型的列表组件
@@ -431,37 +395,14 @@ function UserList({ users }: { users: User[] }) {
   2. 如果没有，可以自己在项目里写 `.d.ts` 文件
   3. 如果只是临时用，可以用 `as any` 临时绕过（不推荐）
 
-- Q: TypeScript和React结合时，有什么最佳实践？
-  A: 我的建议是：
-  1. Props和State都尽量用 interface 定义，清晰
-  2. 组件的返回类型可以省略，React.FC会自动推断
-  3. 事件处理函数的类型，让TS自动推断就行，不需要手写
-  4. 不要过度类型化，有时候 `any` 反而更实用
+- 组件参数和状态的类型怎么写？
 
----
+  对外的 Props 我会显式声明，组件内部能推断出来的值就交给 TypeScript。用 `any` 绕过报错时，也就失去了这部分检查。
 
-## 结语：拥抱变化，持续精进
+## 继续查阅
 
-写到这里，突然有点感慨。
-
-React从2013年发布到现在，已经走过了十多个年头。从最初的Virtual DOM，到Hooks，再到现在的Compiler和Server Components，每一次进化都在推动前端行业向前发展。
-
-作为开发者，我觉得最重要的不是追逐每一个新特性，而是理解这些特性背后的设计思想。React Compiler教咱们的是“如何让框架更智能地工作”，Hooks教咱们的是“如何更好地组织代码逻辑”，TypeScript教咱们的是“如何用类型系统减少错误”。
-
-技术一直在变，但解决问题的思路是相通的。
-
-好了，今天就先聊到这儿。如果觉得有帮助，点个赞再走？不强求，咱们下期再见。
-
----
-
-**参考资料：**
-- [1] React官方文档 - Virtual DOM与Diff算法
-- [2] React Hooks API Reference
-- [5] React 19 Beta - Concurrent Features
-- [7] TypeScript Handbook - Generics
-- [9] useEffect深度解析
-- [11] Server Components概念与实践
-- [13] React Profiler使用指南
-- [16] React Compiler技术详解
-- [18] React Core Hooks使用指南
-- [19] 常见Hooks实现原理
+- [React Compiler](https://react.dev/learn/react-compiler)
+- [Hooks 参考](https://react.dev/reference/react/hooks)
+- [Server Components](https://react.dev/reference/rsc/server-components)
+- [Profiler](https://react.dev/reference/react/Profiler)
+- [TypeScript 泛型](https://www.typescriptlang.org/docs/handbook/2/generics.html)

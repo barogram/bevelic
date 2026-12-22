@@ -1,7 +1,7 @@
 ---
-title: "Python 列表操作小结"
+title: "Python 列表操作速查"
 pubDatetime: "2019-05-22T01:15:43+08:00"
-description: "Python 列表常用操作，入门必学"
+description: "切片、排序、解包，还有怎么一边遍历一边拿到下标。"
 slug: "python-lie-biao-cao-zuo-xiao-jie"
 legacyPath: "/2019/05/22/python-lie-biao-cao-zuo-xiao-jie/"
 tags: ["入门", "Python", "列表"]
@@ -11,9 +11,7 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-学 Python 那会儿，列表是最常用的数据结构。
-
-记一些常用的操作，防止忘记。
+学 Python 时我常把几个列表方法记混。2026 年整理旧笔记，把添加、删除、排序和遍历的例子放在了一页。
 
 ## 创建列表
 
@@ -31,6 +29,8 @@ mixed = [1, 'hello', True, 3.14]
 ## 常用操作
 
 ### 1. 添加元素
+
+`append` 把参数当成一个元素，`extend` 把它拆开逐个放进去。把最后一行的 `extend` 换成 `append`，再打印 `fruits[-1]`，得到的就是整个列表 `['pear', 'peach']`。
 
 ```python
 fruits = ['apple', 'banana']
@@ -98,6 +98,8 @@ for fruit in reversed(fruits):
 
 ### 5. 排序
 
+`nums.sort()` 会改掉原列表，返回值是 `None`。还要用原来的顺序，就用 `sorted(nums)` 接一个新列表。
+
 ```python
 nums = [3, 1, 4, 1, 5, 9, 2, 6]
 
@@ -159,7 +161,7 @@ nums.index(3) # 元素索引: 2
 3 in [1, 2, 3]  # True
 ```
 
-## 高级技巧
+## 解包、配对和下标
 
 ### 解包
 
@@ -171,6 +173,8 @@ first, *middle, last = [1, 2, 3, 4, 5]
 ```
 
 ### zip
+
+试着把年龄列表里的 35 删掉。循环照样能跑，Charlie 那一行却没了。要按行配对的数据，先核对两边的长度。
 
 ```python
 names = ['alice', 'bob', 'charlie']
@@ -196,11 +200,3 @@ for i, fruit in enumerate(fruits, 1):  # 从1开始计数
 # 2. banana
 # 3. orange
 ```
-
-## 总结
-
-列表是 Python 最常用的数据结构。
-
-这些操作看起来简单，但真正用起来的时候经常忘记怎么写。
-
-这篇文章是 2026 年回头写的，算是给自己做个记录吧。

@@ -11,11 +11,13 @@ export const seriesLabels: Record<string, string> = {
 };
 export async function posts() {
   return (await getCollection('posts')).sort((a, b) =>
+    period(b).localeCompare(period(a)) ||
     Date.parse(b.data.pubDatetime) - Date.parse(a.data.pubDatetime) || a.data.slug.localeCompare(b.data.slug));
 }
 export const postUrl = (post: Post) => `/blog/${post.data.slug}/`;
 export const shortDate = (post: Post) => post.data.pubDatetime.slice(0, 10);
-export const archiveDate = (post: Post) => post.data.retrospective ? shortDate(post).slice(0, 4) : shortDate(post);
+export const period = (post: Post) => post.data.archivePeriod ?? shortDate(post);
+export const archiveDate = (post: Post) => post.data.retrospective ? shortDate(post).slice(0, 4) : period(post);
 export const feedDate = (post: Post) => post.data.retrospective && post.data.recordedOn ?
   `${post.data.recordedOn}T00:00:00+08:00` : post.data.pubDatetime;
 export const tagSlug = (tag: string) => tag.replace(/[\s&/]+/g, '-');

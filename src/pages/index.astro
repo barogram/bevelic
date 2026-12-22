@@ -2,31 +2,36 @@
 import { brand } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import { posts } from '../lib/posts';
+import { posts, feedDate } from '../lib/posts';
+import { projects } from '../data/projects';
 const all = await posts();
-const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'release-from-clean-checkout'];
+const features = ['file-reconciliation-design', 'alert-window-and-dedup', 'lyra-file-watcher'];
+const recent = all.filter(p => !features.includes(p.data.slug))
+  .sort((a, b) => Date.parse(feedDate(b)) - Date.parse(feedDate(a))).slice(0, 5);
 const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
-const projects = [
-  {title:'CFDeck', url:'https://github.com/barogram/CFDeck', info:'在桌面和 Android 上查 Cloudflare 域名、DNS 记录和 Tunnel 状态。'},
-  {title:'eoysky-common-utils', url:'https://github.com/bevelic/eoysky-common-utils', info:'早期写的 Java 公共库，封装 HTTP 请求、表单、JSON 和分页结果。'},
-  {title:'Lyra', url:'https://github.com/barogram/lyra', info:'整理自托管音乐库的歌词和标签，顺手找出重复曲目。'},
-];
 ---
 <Base>
 <section class="hero">
-  <h1>{brand.title}<span class="hero-english">Bevelic</span></h1>
-  <p class="hero-motto">把做过的事记下来，把没弄懂的地方再追一步。</p>
+  <h1>{brand.title}</h1>
+  <p class="hero-motto">我是 Barogram，做 Java 后端。<br/>写过金融机构的对账程序，也给自己的音乐库写了个补歌词的工具。</p>
 </section>
 <section class="home-section featured-notes">
-  <div class="section-title"><div><p class="eyebrow">Selected notes</p><h2>从这几篇读起</h2></div><a href="/topic/">按专题浏览 →</a></div>
+  <div class="section-title"><h2>开发手记</h2><a href="/topic/">按专题读 →</a></div>
   <PostList entries={featured}/>
 </section>
-<section class="home-section">
-  <div class="section-title"><div><p class="eyebrow">Open source</p><h2>我做的工具</h2></div><a href="https://bevelic.com/#about">关于北纬海狸 →</a></div>
-  <div class="project-grid">{projects.map(p => <a class="project" href={p.url}><strong>{p.title}</strong><span aria-hidden="true">↗</span><p>{p.info}</p></a>)}</div>
+<section class="home-section" id="projects">
+  <div class="section-title"><h2>我写的工具</h2><a href="/about/">关于我 →</a></div>
+  <div class="project-grid">
+    {projects.map(p => <a class="project" href={p.url}>
+      <svg class="project-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d={p.icon}/></svg>
+      <div><strong>{p.name}</strong><span>{p.purpose}</span></div>
+      <svg class="project-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      <p>{p.description}</p>
+    </a>)}
+  </div>
 </section>
 <section class="home-section">
-  <div class="section-title"><div><p class="eyebrow">Archive</p><h2>最近记录</h2></div><a href="/archives/">全部年份 →</a></div>
-  <PostList entries={all.slice(0, 5)} descriptions={false}/>
+  <div class="section-title"><h2>最近写的文章</h2><a href="/blog/">全部 {all.length} 篇 →</a></div>
+  <PostList entries={recent} descriptions={false} showPublicationDate/>
 </section>
 </Base>

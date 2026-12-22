@@ -1,7 +1,7 @@
 ---
-title: "CI/CD 流水线搭建记录"
+title: "用 GitLab Runner 和 Docker 发版"
 pubDatetime: "2022-06-25T00:52:17+08:00"
-description: "从零搭建 CI/CD 流水线，GitLab Runner + Docker 完整实战"
+description: "以前每次发版都得登录服务器，停掉旧容器再启动新的。把这几步写进流水线后，一次部署从 30 分钟缩到 5 分钟。"
 slug: "ci-cd-liu-shui-xian-da-jian-ji-lu"
 legacyPath: "/2022/06/25/ci-cd-liu-shui-xian-da-jian-ji-lu/"
 tags: ["自动化", "CI/CD", "GitLab", "Docker"]
@@ -23,9 +23,9 @@ retrospective: true
 
 平均 30 分钟，错了还要重来。
 
-痛定思痛，决定搞 CI/CD。
+项目本来就在 GitLab 上，我打算让 Runner 接手这些重复操作。
 
-## 为什么需要 CI/CD
+## 哪几步交给流水线
 
 ### 手工部署的问题
 - 容易出错
@@ -242,7 +242,7 @@ node_modules
 
 ## 遇到的问题
 
-### 问题1：Runner 找不到 Docker
+### Runner 找不到 Docker
 
 ```yaml
 # 加 dind 服务
@@ -254,7 +254,7 @@ build:
     - docker login ...
 ```
 
-### 问题2：权限不够
+### 权限不够
 
 ```bash
 # 给 SSH key 加权限
@@ -265,7 +265,7 @@ chmod 600 ~/.ssh/id_rsa
 - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
 ```
 
-### 问题3：构建太慢
+### 构建太慢
 
 - 用 Docker 缓存
 - 依赖单独层
@@ -325,16 +325,12 @@ notify:
     - main
 ```
 
-## 总结
+## 后来一次发版要多久
 
-CI/CD 让部署变成了一件事：
+改完以后，我在本地只需要执行这条命令。
 
 ```bash
 git push
 ```
 
-然后等通知。
-
-从 30 分钟手工部署，到 5 分钟自动部署，值。
-
-下一步研究 K8s...那是另一个故事了。
+剩下的就等流水线通知了。原来手动走一遍平均要 30 分钟，这个项目改完之后一次大约 5 分钟。

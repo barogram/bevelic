@@ -1,7 +1,7 @@
 ---
-title: "Prompt Engineering 实践总结"
+title: "我怎么给模型写任务说明"
 pubDatetime: "2023-07-15T01:08:29+08:00"
-description: "与 LLM 相处一年的经验总结，如何写出更好的 Prompt"
+description: "同一个任务，换个问法试试。把输入、限制和预期输出写清楚，再对照样例看结果。"
 slug: "prompt-engineering-shi-jian-zong-jie"
 legacyPath: "/2023/07/15/prompt-engineering-shi-jian-zong-jie/"
 tags: ["AI", "Prompt", "提示词"]
@@ -13,25 +13,11 @@ retrospective: true
 
 这是 2023 年开始试用大模型时留下的提示词笔记。任务描述越具体，越容易判断模型究竟有没有把事情做对。
 
-## 为什么 Prompt 重要
+## 先把想要的结果写出来
 
-同样的模型，不同的 Prompt，效果天差地别。
+### 1. 要写什么代码
 
-好的 Prompt：
-- 回答更准确
-- 幻觉更少
-- 格式更规范
-
-不好的 Prompt：
-- 答非所问
-- 输出不稳定
-- 难以控制
-
-## 核心原则
-
-### 1. 明确任务
-
-别让模型猜你要什么。
+只说「写点代码」，语言、输入输出和测试都得靠猜。下面第二种写法给出了能逐项检查的要求。
 
 ```python
 # ❌ 模糊
@@ -271,12 +257,4 @@ user_id, username, email, created_at, status
 3. 生成一个 JSON 格式的报告
 ```
 
-## 感悟
-
-Prompt Engineering 和编程差不多，需要不断练习。
-
-没有银弹，只有经验。
-
-多试，多调，多总结。
-
-这就是 AI 时代的新技能吧。
+再改提示词时，我会拿同一份输入试两次。要求返回 JSON，就看能不能直接解析。要求写代码，就拿前面给的例子跑一遍。这样更容易看出哪一句说明起了作用。

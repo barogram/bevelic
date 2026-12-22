@@ -1,7 +1,7 @@
 ---
-title: "Nginx 反向代理配置要点"
+title: "我常用的 Nginx 反向代理配置"
 pubDatetime: "2021-08-30T01:05:32+08:00"
-description: "Nginx 反向代理完整配置指南，从基础到生产环境实战"
+description: "后端拿不到客户端地址、长连接超时、请求分到哪台机器，分别该看哪些配置。"
 slug: "nginx-fan-xiang-dai-li-pei-zhi-yao-dian"
 legacyPath: "/2021/08/30/nginx-fan-xiang-dai-li-pei-zhi-yao-dian/"
 tags: ["配置", "Nginx", "反向代理"]
@@ -11,7 +11,7 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2021 年，公司的服务越来越多，Nginx 从入门到熟练，踩了不少坑。
+2021 年，公司接到 Nginx 后面的服务越来越多。这里留的是我当时用的配置片段，遇到长连接超时或者日志里拿不到客户端地址，可以按小节查。
 
 ## 为什么用 Nginx
 
@@ -47,7 +47,7 @@ server {
 }
 ```
 
-## 反向代理核心
+## 把请求转给后端
 
 ```nginx
 server {
@@ -270,9 +270,9 @@ client_max_body_size 8m;
 large_client_header_buffers 4 16k;
 ```
 
-## 踩过的坑
+## 从现象反查配置
 
-### 坑1：proxy_pass 末尾斜杠
+### proxy_pass 末尾斜杠
 
 ```nginx
 # 有斜杠：/api -> /api
@@ -286,7 +286,7 @@ location /api {
 }
 ```
 
-### 坑2：长连接超时
+### 长连接超时
 
 后端是 Java/Python 长连接服务，要设置超时：
 
@@ -295,7 +295,7 @@ proxy_read_timeout 300s;
 proxy_send_timeout 300s;
 ```
 
-### 坑3：IP 获取不到
+### IP 获取不到
 
 一定要加这些 Header：
 
@@ -304,16 +304,6 @@ proxy_set_header X-Real-IP $remote_addr;
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
-## 总结
+## 改完配置
 
-Nginx 真的是神器。
-
-配置看起来简单，但里面门道很多。安全、性能、可靠性，都要考虑。
-
-我的习惯：
-- 生产环境配 HTTPS
-- 必开限流防刷
-- 日志要打，监控要做
-- 配置要测试再reload
-
-Nginx 是门学问，持续学习。
+我会先测配置，通过后再 reload。生产环境还要核对 HTTPS 和限流设置，看看访问日志和监控里有没有刚才那次请求。

@@ -1,18 +1,22 @@
 ---
-title: "关于"
+title: "关于我"
 path: "about"
 comments: true
 ---
 
 import ProjectNote from '../../components/ProjectNote.astro';
+import { projects } from '../../data/projects';
 
-我是 Barogram，做 Java 后端和银行基础平台开发。我写过机构文件核对，也做过告警聚合、规则同步和网关发布审计。业务不同，常碰到的是同一类问题：数据对不上时能不能查到那一笔；告警合并后能不能找到原始事件；规则发出去以后能不能确认真的生效。
+我是 Barogram，做 Java 后端开发。[北纬海狸](https://bevelic.com/#about) 是我写博客、做软件用的名字。
 
-我把写技术笔记和做开源软件这两件事，放在了同一个名字下，叫[北纬海狸](https://bevelic.com/#about)。一篇笔记可以帮人少查一晚上的资料。一件顺手的工具，可以让人每天少做几遍同样的事。
+做机构对账时，我常拿两笔交易举例。文件里写着 100 元和 200 元，数据库里却是 90 元和 210 元。合计都是 300 元，两笔明细却都对不上。[那篇对账笔记](/blog/file-reconciliation-design/)就从这两笔数讲起。
 
-<ProjectNote title="在维护的开源软件">
-  <p><a href="https://github.com/barogram/CFDeck">CFDeck</a> 把常用的 Cloudflare 操作放在一起，出门也能用手机检查 DNS 和隧道。</p>
-  <p><a href="https://github.com/barogram/lyra">Lyra</a> 能在写入前预览标签和歌词的变动，方便逐项核对自己的音乐库。</p>
+后来在银行做基础平台，我写过告警聚合、规则同步和网关发布审计。值班的人点开一条合并通知，能不能看出哪个站点先报错？我把当时的做法和后来想到的改法都写进了[银行基础平台系列](/topic/#bank-platform)。文里的业务数据都是举例用的。
+
+<ProjectNote title="我的 GitHub 项目">
+  <ul>
+    {projects.map(project => <li><a href={project.url}>{project.name}</a> · {project.purpose}</li>)}
+  </ul>
 </ProjectNote>
 
-博客里的业务示例使用示意数据。可以从[文章专题](/topic/)开始读。如果你在工具里碰到一处绕路的操作，欢迎带着复现步骤来项目仓库提 Issue。
+如果哪个工具用着不顺手，欢迎在对应仓库提 Issue。告诉我用的版本、点了哪几步、最后看到了什么，我好照着试一遍。

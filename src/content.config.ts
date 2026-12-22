@@ -8,6 +8,7 @@ const posts = defineCollection({
     title: z.string(), slug: z.string(), pubDatetime: z.string().refine((date) => Number.isFinite(Date.parse(date))),
     description: z.string().default(''), legacyPath: z.string().optional(),
     tags: z.array(z.string()).default([]), categories: z.array(z.string()).default([]),
+    archivePeriod: z.string().regex(/^[0-9]{4}(?:-(?:0[1-9]|1[0-2]))?$/).optional(),
     topic: z.string(), series: z.string().optional(), experience: z.string().optional(), note: z.string().optional(), recordedOn: z.string().optional(), retrospective: z.boolean().default(false),
   }),
 });

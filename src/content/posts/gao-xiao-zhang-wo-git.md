@@ -1,7 +1,7 @@
 ---
-title: "Git 常用操作和排查笔记"
+title: "Git 常用命令和排查笔记"
 pubDatetime: "2025-05-09T01:10:12+08:00"
-description: "版本控制是现代软件开发不可或缺的一环，而 Git 无疑是目前最流行、功能最强大的分布式版本控制系统。无论是个人项目还是团队协作，熟练掌握 Git 都能极大地提高效率和代码管理的安全性。"
+description: "分支删错了怎么找回，哪次提交引入了问题，已经推送的改动怎么撤销。"
 slug: "gao-xiao-zhang-wo-git"
 legacyPath: "/2025/05/09/gao-xiao-zhang-wo-git/"
 tags: ["Git", "面试", "版本控制"]
@@ -11,17 +11,11 @@ recordedOn: "2025-07-25"
 retrospective: true
 ---
 
-## 高效掌握 Git：最常用命令与面试高频问题总结
-
 > 记录日常会用到的 Git 操作。涉及改历史的命令，先核对当前分支和远端有没有别人提交的新内容。
 
----
+## 日常提交
 
-## 一、实际工作中最常用的 Git 命令
-
-兄弟们，日常开发其实用不了那么多花里胡哨的命令。下面这些命令能覆盖90%以上的场景，剩下那10%用到的时候再查文档也来得及。
-
-### 入门级：代码同步三板斧
+### 同步代码
 
 ```bash
 # 克隆远程仓库 - 第一次拿到项目时用
@@ -34,9 +28,7 @@ git pull
 git push
 ```
 
-这三板斧记住了，你已经可以安全地在Git仓库里混日子了（不是）。
-
-### 进阶级：查看状态和历史
+### 查看状态和历史
 
 ```bash
 # 查看当前状态 - 不知道自己改了什么时就用它
@@ -52,7 +44,7 @@ git log --oneline  # 简洁版，一行显示一个提交
 git log --graph --oneline  # 带分支图的版本
 ```
 
-### 实战级：分支操作
+### 切换和管理分支
 
 ```bash
 # 查看分支
@@ -77,7 +69,7 @@ git branch -d feature/old-feature
 git push origin --delete feature/old-feature
 ```
 
-### 核心级：提交操作
+### 选择要提交的内容
 
 ```bash
 # 添加文件到暂存区
@@ -92,7 +84,7 @@ git commit -m "修复了登录页面的样式问题"
 git commit -am "修复bug"  # 只能提交已跟踪文件的修改
 ```
 
-### 骚操作级：撤销和修改
+### 撤销和修改
 
 ```bash
 # 撤销工作区的修改（危险！不可恢复）
@@ -104,7 +96,7 @@ git reset HEAD filename.md
 # 撤销提交（但保留修改在工作区）- 软撤销
 git reset --soft HEAD~1
 
-# 撤销提交（不留任何痕迹）- 硬撤销，慎用！
+# 把当前分支退回一个提交，丢弃已跟踪文件的本地改动
 git reset --hard HEAD~1
 
 # 创建一个新提交来“撤销”之前的提交（安全版本）
@@ -112,7 +104,7 @@ git revert HEAD
 git revert abc1234
 ```
 
-### 远程操作高级玩家
+### 远程仓库
 
 ```bash
 # 只下载，不合并 - 适合想先看看有什么变化的情况
@@ -130,11 +122,11 @@ git pull --rebase origin main
 
 ---
 
-## 二、分支管理策略：没有规矩不成方圆
+## 团队怎么用分支
 
-光会命令不行，你还得知道怎么组织代码。不同团队可能用不同的工作流，给你介绍几种最常见的：
+选分支策略时，我会先看团队怎么发版。
 
-### 1. Git Flow：老牌稳重型
+### Git Flow
 
 这个应该是最经典的了，适合有固定发布周期的项目。
 
@@ -152,7 +144,7 @@ hotfix/*        # 紧急修复，从main拉
 优点：流程清晰，适合大团队
 缺点：分支太多，显得有点重
 
-### 2. GitHub Flow：轻量级
+### GitHub Flow
 
 ```bash
 # 永远从main拉分支
@@ -166,7 +158,7 @@ git switch -c feature/my-awesome-feature
 优点：简单粗暴，适合小团队和持续部署的项目
 缺点：没有release分支，不太适合有固定发版周期的项目
 
-### 3. Trunk-Based Development：激进派
+### 主干开发（Trunk-Based Development）
 
 ```bash
 # 开发者直接往main/trunk提交
@@ -178,7 +170,7 @@ git switch -c feature/my-awesome-feature
 
 ---
 
-## 三、面试中最常见的 Git 问题与高分答案
+## 面试里常问的 Git 问题
 
 ### Q1: 什么是 Git？与 SVN 有何区别？
 
@@ -250,8 +242,6 @@ Fixes #123
 3. **支持并行开发**：多个开发者可以同时在不同的分支上工作
 4. **便于代码审查**：通过 Pull Request/Merge Request 进行Code Review
 
-简单说，分支让你可以在不影响别人的情况下“大展拳脚”。
-
 ---
 
 ### Q5: git fetch 和 git pull 有什么区别？
@@ -260,9 +250,9 @@ Fixes #123
 
 **答：**
 - `git fetch`：相当于“只下载，不安装”。它会从远程仓库拉取最新的提交和分支信息，但不会自动合并或修改你当前的代码。你 fetch 完之后，可以用 `git diff` 看看有什么变化，再决定要不要合并。
-- `git pull`：相当于 `git fetch` + `git merge`。它不仅下载远程更新，还会自动合并到当前分支。
+- `git pull`：先获取远端更新，再按参数和配置尝试快进、合并或变基。只允许快进时，分支已经分叉就会停下来。
 
-我的习惯是：如果是多人协作的分支，我会先用 `git fetch`，看看有什么变化，再决定用 `merge` 还是 `rebase`。直接 `git pull` 有时候会引入不必要的合并提交。
+在多人协作的分支上，我会先用 `git fetch`，看看有什么变化，再决定用 `merge` 还是 `rebase`。直接 `git pull` 有时候会引入不必要的合并提交。
 
 ---
 
@@ -352,7 +342,7 @@ git revert abc1234
 **考察点：** 对Git工作流的理解
 
 **答：**
-暂存区是 Git 最强大的特性之一，它让你可以：
+暂存区决定下一次提交包含哪些改动。
 
 1. **精确控制提交内容**：你可以只提交部分修改，而不是把所有改动一次性交出去
 2. **分步提交**：一个功能分多次提交，每次提交都有清晰的意义
@@ -397,7 +387,7 @@ git push -u origin feature/user-profile
 
 ---
 
-## 四、实战技巧：工作中非常好用的Git技能
+## 整理提交和定位问题
 
 ### 技巧1：交互式变基（Interactive Rebase）
 
@@ -447,7 +437,7 @@ git stash apply stash@{2}
 
 ### 技巧4：Reflog：恢复“丢失”的提交
 
-不小心 reset --hard 了？或者删错了分支？别慌：
+误删分支或执行了 `reset --hard` 后，可以从 reflog 里找之前的提交。
 
 ```bash
 # 查看所有操作历史
@@ -483,64 +473,24 @@ git bisect reset
 
 ---
 
-## 五、常见陷阱和如何避免
+## 提交错了怎么办
 
-### 陷阱1：提交了敏感信息到远程
+### 把密钥提交到远端了
 
-```bash
-# 如果你刚提交就发现了，立刻撤销
-git reset --hard HEAD~1
+先去签发密钥的地方撤销或轮换，确认旧密钥已经失效。即使最新提交里删掉了文件，别人拉过的历史里也可能还有一份。
 
-# 然后修改 .gitignore，确保下次不会再提交
-```
+接下来把本地配置移出版本管理，更新 `.gitignore`，检查暂存区。已经被跟踪的文件，光加忽略规则没有用。涉及无法撤销的敏感资料时，和协作者一起按 [GitHub 的清理说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)处理历史和副本。
 
-如果已经推送到远程了：
-```bash
-# 只能使用 git filter-branch 或者 git rebase 来重写历史
-# 这是个危险操作，建议搜索专业教程
-```
+### 提交完发现分支错了
 
-### 陷阱2：在错误的分支上开发
+先用 `git branch rescue-work HEAD` 给这次提交留一个名字，再用 `git status` 看还有没有没提交的工作。如果只想把最后一个提交带到目标分支，工作区干净后切过去，执行 `git cherry-pick rescue-work`。核对差异和测试结果，再处理原来的分支。
 
-```bash
-# 刚提交了一个commit，才发现切错分支了
-# 很简单，把 commit 移到正确的分支
-git branch feature-correct
-git reset --hard main
-git checkout feature-correct
-# 那个 commit 还在你的 reflog 里
-```
+### 合并后发现少了几行代码
 
-### 陷阱3：合并时丢失代码
+还在处理冲突时，先保留想留下的本地改动，再考虑 `git merge --abort`。合并已经提交并推送，就得另做一次撤销提交。先查合并提交的父节点，弄清要保留哪一边，再给 `git revert -m` 指定主线。直接抄一个 `-m 1 HEAD`，连 HEAD 是不是那次合并都没查。
 
-```bash
-# 合并后如果发现有问题，可以中止合并
-git merge --abort
+## 查命令和示例
 
-# 如果已经提交了合并，可以用 revert 撤销
-git revert -m 1 HEAD
-```
-
----
-
-## 总结
-
-- **命令要精**：上面列出的常用命令，足够你应对日常开发和面试了
-- **理解原理**：知道三个区域、分支策略、撤销的区别，比背命令更重要
-- **多用多练**：Git 是那种“看一百遍不如动手一遍”的技术
-- **注意安全**：push 之前多看几眼，reset --hard 之前多确认几遍
-
-希望这篇文章能帮你在 Git 学习和面试中少走弯路。如果觉得有用，点个赞、在看、打赏（不是）都可以，咱们下期再见！
-
----
-
-**参考资料：**
-- [1] Pro Git Book（免费电子书的）
-- [2] 猴子都能懂的Git入门
-- [3] Git官方文档
-- [5] 深入理解Git子模块
-- [6] Git分支管理策略
-- [7] 分布式版本控制系统详解
-- [8] Commit Message最佳实践
-- [9] git reset vs git revert 详解
-- [10] Git工作流与协作模式
+- [Pro Git 中文版](https://git-scm.com/book/zh/v2)
+- [Git 命令参考](https://git-scm.com/docs)
+- [git reset](https://git-scm.com/docs/git-reset) 和 [git revert](https://git-scm.com/docs/git-revert)

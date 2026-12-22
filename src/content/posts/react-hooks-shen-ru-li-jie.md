@@ -1,7 +1,7 @@
 ---
-title: "React Hooks 深入理解"
+title: "React Hooks 在每次渲染时做了什么"
 pubDatetime: "2022-11-08T01:25:33+08:00"
-description: "React Hooks 原理详解，从 useState 到 useEffect 彻底搞懂"
+description: "从计数器看状态更新，再看副作用什么时候清理，以及哪些逻辑适合抽成自己的 Hook。"
 slug: "react-hooks-shen-ru-li-jie"
 legacyPath: "/2022/11/08/react-hooks-shen-ru-li-jie/"
 tags: ["React", "Hooks", "原理"]
@@ -11,9 +11,7 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-用了两年 React，Hooks 天天用，但原理一直没深究。
-
-2022 年底，总算是把原理搞明白了点。
+到 2022 年底，我写 React 已经两年了。每天都会用到 `useState`，但同一个回调里连续更新几次，最后读到哪个值，我还得停下来想一想。
 
 ## Hooks 是什么
 
@@ -49,7 +47,7 @@ const [count, setCount] = useState(0);
 - `count`：当前状态值
 - `setCount`：更新状态的函数
 
-### 原理
+### 用简化代码看状态如何保存
 
 每次渲染，useState 返回一个数组：
 - 当前状态值
@@ -363,14 +361,8 @@ function App() {
 npm install eslint-plugin-react-hooks
 ```
 
-## 总结
+## 写组件时怎么选
 
-Hooks 让函数组件更强大。
+值变了要更新界面，我用 `useState`。只想在两次渲染之间记住一个值，或者留着 DOM 引用，我用 `useRef`。需要和组件外部同步时再看 `useEffect`。
 
-- **useState**：状态管理
-- **useEffect**：副作用
-- **useRef**：DOM 和可变值
-- **useMemo/useCallback**：性能优化
-- **自定义 Hook**：逻辑复用
-
-理解原理，用起来更顺手。
+几处组件有相同的状态逻辑，可以抽成自定义 Hook。至于要不要用 `useMemo` 和 `useCallback`，我会先看重复计算和函数引用有没有造成实际问题。

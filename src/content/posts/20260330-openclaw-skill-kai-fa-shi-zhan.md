@@ -1,7 +1,7 @@
 ---
-title: "OpenClaw Skill 开发实战：从需求到发布"
+title: "我怎么写一个 OpenClaw Skill"
 pubDatetime: "2026-03-30T19:36:52+08:00"
-description: "完整记录 OpenClaw Skill 的开发流程、关键设计决策与发布上线过程"
+description: "我把操作顺序写进 SKILL.md，参数交给脚本处理。发布之前，先在本机装一次，看看哪一步会卡住。"
 slug: "20260330-openclaw-skill-kai-fa-shi-zhan"
 legacyPath: "/2026/03/30/20260330-openclaw-skill-kai-fa-shi-zhan/"
 tags: ["CLI"]
@@ -12,19 +12,9 @@ recordedOn: "2026-03-30"
 retrospective: false
 ---
 
-## 背景
+每次让 OpenClaw 做同一件事，我都得重新交代怎么用 `exec`、`message` 和 `sessions_history`。重复了几次，我把这套步骤写进了 `SKILL.md`。
 
-OpenClaw 的能力是通用的，但每个人的工作流是独特的。它提供了 exec、message、sessions_history 这类底层工具，但如果每次做事都要从头拼装流程，效率上划不来。
-
-Skill 就是来解决这个问题的——把一套固定的工作流打包成一个可复用的单元，触发词一来，LLM 按定义好的步骤执行，不用每次都重新设计。
-
-这篇文章记录的是我写一个 Skill 的完整过程：怎么拆解需求、怎么组织代码结构、怎么做发布。
-
-## Skill 是什么
-
-在 OpenClaw 的体系里，Skill 不是可执行代码，本质上是一组指令。LLM 读取 SKILL.md 里的定义，然后调用 OpenClaw 的内置工具（exec、read、write、message 等）去完成任务。
-
-Skill 解决的是"怎么让 AI 按我的流程做事"这个问题，而不是"怎么让 AI 做到某件具体的事"——后者靠的是工具本身的能力。
+模型读到这份说明，按任务调用 `read`、`write` 等工具。遇到必须严格拼对的参数，我把格式写进脚本，让模型只填值。
 
 ## 目录结构
 
@@ -48,7 +38,7 @@ my-skill/
     └── utils.sh
 ```
 
-SKILL.md 负责告诉 LLM"做什么"和"按什么顺序做"，scripts 负责"怎么做"的具体实现。两层分离的好处是改流程不需要动代码，改代码不影响决策链路。
+例如只想调整执行顺序，就改 `SKILL.md`。参数拼错了，再去查 `scripts/` 里的实现。
 
 ## SKILL.md 怎么写
 
@@ -79,9 +69,9 @@ metadata:
 5. 返回结果给用户
 ```
 
-## 三个关键设计决策
+## 哪些事交给脚本
 
-### 决策一：LLM 只生成意图，脚本负责正确性
+### 标题由模型写，参数由脚本拼
 
 以生成带日期的文件名为例——让 LLM 输出标准化的日期格式容易出错，换行符、大小写、路径分隔符都可能出现偏差。
 
@@ -97,7 +87,7 @@ filename = f"{date}_{slugify(title)}.md"
 
 这样 LLM 的 Token 消耗可控，文件操作的正确性由 Python 保证。
 
-### 决策二：按职责分离脚本
+### 每种操作单独写一个脚本
 
 一个 Skill 里可能出现多种操作：读文件、执行命令、调用 API、发送消息。每种操作对应的工具不同，混在一起会导致 SKILL.md 变得复杂且难维护。
 
@@ -113,7 +103,7 @@ scripts/
 
 SKILL.md 里就是简单的步骤 1-2-3-4，具体逻辑在脚本里。
 
-### 决策三：可观测性优先
+### 出错后看哪份日志
 
 Skill 执行过程中如果出错，最怕的就是不知道哪一步出了问题。OpenClaw 的 exec 工具会返回 stdout 和 exit code，但只靠这些调试不够。
 
@@ -184,18 +174,14 @@ openclaw config get tools.exec.policy
 openclaw skills list --verbose
 ```
 
-**日志追踪**——复杂 Skill 可以把日志写到 tmpfs 挂载的目录，避免 IO 影响性能：
+调试时我把日志放在单独的目录里，执行一次就能看到最后几行。
 
 ```bash
 tail -f /tmp/my-skill/*.log
 ```
 
-## 局限与下一步
+## 换台机器还要检查什么
 
-目前 OpenClaw 的 Skill 体系有一个限制：Skill 之间的依赖管理还很原始。如果 Skill A 依赖 Skill B，需要手动确保 B 先被安装。期待后续版本能支持类似 npm 的依赖声明。
+当时我得自己管 Skill 之间的依赖。如果 A 要用 B，安装前就得先确认 B 已经在机器上。
 
 另外，SKILL.md 的调试基本靠试错——没有本地预览环境，改完要重启 OpenClaw 才能验证。写了一个简单的热重载脚本，但还不完善。
-
----
-
-Skill 是 OpenClaw 二次开发的核心单元。把高频重复的工作流封装成 Skill，触发词一来 AI 按定义好的路径执行，不用每次都重新拼装。这是让 AI 真正成为"同事"而不是"工具"的关键一步。

@@ -1,7 +1,7 @@
 ---
 title: "开始用 TypeScript 后，我留下了哪些习惯？"
 pubDatetime: "2022-02-18T01:18:45+08:00"
-description: "从拒绝到真香，TypeScript 给我带来了哪些改变"
+description: "项目要求改用 TypeScript，起初我嫌写类型麻烦。改接口时，编辑器能标出哪些调用也得跟着改。"
 slug: "typescript-zhen-xiang-jing-gao"
 legacyPath: "/2022/02/18/typescript-zhen-xiang-jing-gao/"
 tags: ["TypeScript", "JavaScript", "类型系统"]
@@ -11,23 +11,9 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2022 年之前，我一直拒绝 TypeScript。
+2022 年初，项目要求改用 TypeScript。我写惯了 JavaScript，一想到要多写类型定义，还得熟悉新的语法和编译步骤，就嫌麻烦。用了三个月，最让我改观的是重构时编辑器标出的那一排错误。
 
-"类型？NativeScript 就行了啊。"
-"编译？浪费时间。"
-"类型定义？写 any 就行。"
-
-2022 年初，项目强制用 TS。用了三个月后，我道歉了。
-
-## 为什么之前拒绝
-
-1. **麻烦**：要写类型定义，代码变长了
-2. **不习惯**：JavaScript 写久了，觉得类型是累赘
-3. **学习成本**：新语法、新概念，又要学
-
-但真正用了之后，我发现我错了。
-
-## 真香现场
+## 编辑器标出来的错误
 
 ### 1. 编辑器报错提前知道
 
@@ -285,12 +271,4 @@ declare module 'some-library' {
 }
 ```
 
-## 感悟
-
-TypeScript 不是负担，是保障。
-
-它让代码更可靠，让协作更顺畅，让重构更安心。
-
-现在让我回去写原生 JS，反而不会了。
-
-**真香。**
+改完一个 User 接口，顺着编辑器报错的位置逐个检查调用方，比靠记忆去找踏实多了。后来我最愿意花时间写清楚的，正是这种好几个地方都要用的类型。

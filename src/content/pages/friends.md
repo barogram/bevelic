@@ -4,55 +4,18 @@ path: "friends"
 comments: true
 ---
 
-[友链数据源](https://raw.github.xaox.cc/xaoxuu/friends/output/v2/data.json)
+[友链名单（JSON）](https://raw.github.xaox.cc/xaoxuu/friends/output/v2/data.json) · [友链文章存档](/friends/rss/)
 
-## 友链交换说明
+## 交换友链
 
-如果你我的网站有内容交集，欢迎交换友链！
+如果你也写技术博客，欢迎到 [GitHub Issues](https://github.com/barogram/bevelic/issues) 打声招呼。请留个站名、网址，再用一两句话说说你平时写什么。我看过博客后会在原帖回复。
 
-但请先满足以下条件：
-- 原创内容为主，非采集站
-- 网站稳定可访问
-- 内容安全合规
+希望我们写的内容有些交集。网站要能通过 HTTPS 稳定访问，以原创为主，至少有五篇自己的文章，内容合法合规。
 
-想交换友链的话，可以在 GitHub 提 Issue。
-
-
-## 朋友们近期的文章
-
-[友链订阅源](https://raw.github.xaox.cc/xaoxuu/friends-rss-generator/output/data.json)
-
-## 如何交换友链？
-
-1. **基本要求**：
-   - HTTPS 站点，内容原创
-   - 至少五篇原创文章
-   - 无不良内容
-
-2. **互动要求**：
-   - 先行礼后君子，先打声招呼
-   - 可以在 GitHub 交流
-
-<details><summary>申请友链</summary>
-
-
-> 请确保满足以上条件再申请
-
-**第一步：提 Issue**
-
-去 GitHub 新建 Issue，带上站点名称、地址和简介。
-
-**第二步：添加本站友链**
+添加本站时可以直接用这份资料。
 
 ```yaml
 title: 北纬海狸 · Bevelic
 url: https://bevelic.dev
 avatar: https://bevelic.dev/brand/logo.svg
 ```
-
-**第三步：等待审核**
-
-看到后我会去看一下站点，再在 Issue 里回复。
-
-
-</details>

@@ -1,6 +1,6 @@
 ---
-import { postUrl, archiveDate, topicLabels, type Post } from '../lib/posts';
-const { entries, descriptions = true } = Astro.props as { entries: Post[]; descriptions?: boolean };
+import { postUrl, archiveDate, feedDate, topicLabels, type Post } from '../lib/posts';
+const { entries, descriptions = true, showPublicationDate = false } = Astro.props as { entries: Post[]; descriptions?: boolean; showPublicationDate?: boolean };
 ---
 <ul class="post-list">
   {entries.map(p => <li>
@@ -8,6 +8,11 @@ const { entries, descriptions = true } = Astro.props as { entries: Post[]; descr
       <a class="post-title" href={postUrl(p)}>{p.data.title}</a>
       {descriptions && p.data.description && <p>{p.data.description}</p>}
     </div>
-    <div class="post-meta">{p.data.retrospective ? <span>{archiveDate(p)} · 回顾</span> : <time datetime={p.data.pubDatetime}>{archiveDate(p)}</time>}<span>{topicLabels[p.data.topic]}</span></div>
+    <div class="post-meta">
+      {showPublicationDate ? <time datetime={feedDate(p)}>{feedDate(p).slice(0, 10)}</time> :
+        p.data.retrospective || p.data.archivePeriod ? <span>{archiveDate(p)} · 回顾</span> :
+        <time datetime={p.data.pubDatetime}>{archiveDate(p)}</time>}
+      <span>{topicLabels[p.data.topic]}</span>
+    </div>
   </li>)}
 </ul>

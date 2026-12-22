@@ -1,7 +1,7 @@
 ---
-title: "OpenClaw memory_search 恢复实录：plugin ID 不是你想的那个"
+title: "OpenClaw 搜不到记忆，问题出在插件名"
 pubDatetime: "2026-04-10T21:35:35+08:00"
-description: "记录一次 OpenClaw memory_search 插件加载失败的排查过程。错误提示让你加 embedding，但 embedding 根本不是 plugin ID。"
+description: "照着警告改完白名单，提示消失了，memory_search 还是空的。我把功能名当成了插件 ID。"
 slug: "20260410-openclaw-memory-search-hui-fu-shi-lu-plugin-id-bu-shi-ni-xiang-de-na-ge"
 legacyPath: "/2026/04/10/20260410-openclaw-memory-search-hui-fu-shi-lu-plugin-id-bu-shi-ni-xiang-de-na-ge/"
 tags: ["LLM"]
@@ -12,34 +12,19 @@ recordedOn: "2026-04-10"
 retrospective: false
 ---
 
-## 问题怎么发现的
-
-某个下午，`memory_search` 突然返回空结果，没有任何错误信息，但就是查不到东西。
-
-以为是模型问题，先是检查 endpoint、模型名称、ollama 服务状态——都是好的。翻了半天日志，发现这样一条 warning：
+有天下午，`memory_search` 突然什么也搜不到了。接口没报错，模型名和 Ollama 服务也正常。翻到日志里这条警告，我以为找到原因了。
 
 ```
 plugins.allow excludes "embedding". Add "embedding" to plugins.allow
 ```
 
-提示很清楚：把你的 `embedding` 加到 `plugins.allow` 里。
+我照着提示把 `embedding` 加进 `plugins.allow`，重启后警告消失了。再搜，结果还是空的。
 
-照做了。restart。等了。没用。
+## 白名单要填插件 ID
 
-再查，这条 warning 消失了，但 `memory_search` 还是不返回结果。
-
-## 真正的根因
-
-后来发现，这条 warning 本身是个误导。
-
-`embedding` 不是 plugin ID。OpenClaw 里真正的插件 ID 是 `ollama`，`embedding` 只是 ollama 插件提供的某个功能命名。
-
-所以你加了 `"embedding"` 到 `plugins.allow`，配置写入没问题，但插件系统根本不认这个名字，等于白加。
-
-正确做法是把 `"ollama"` 加进去。
+在我这套配置里，`embedding` 是功能名，提供它的插件叫 `ollama`。下面只摘出这一项。改自己的配置时，保留原来还在用的插件。
 
 ```json
-// openclaw.json
 {
   "plugins": {
     "allow": ["ollama"]
@@ -47,33 +32,12 @@ plugins.allow excludes "embedding". Add "embedding" to plugins.allow
 }
 ```
 
-加完之后 restart，memory-core 插件正常加载，`vector ready`。
+重启后，memory-core 加载成功，日志里出现了 `vector ready`。这次再搜，终于有结果了。
 
-`memory_search` 恢复正常。
-
-## 教训
-
-1. **错误信息不等于答案**。warning 告诉你"加 embedding"，但它只是告诉你缺少什么，不是告诉你应该填什么值。plugin ID 和功能名称是两回事。
-
-2. **先确认 key 存在，再修改配置**。我之前就是看到提示就直接填，没有验证这个 key 在 schema 里是不是合法的、值域对不对。后来 AGENTS.md 里补了一条规则：修改配置前必须先 `config.schema.lookup` 验证 key 存在且值在合法枚举范围内。
-
-3. **重启验证是必要的**。配置改了但没 restart，旧的插件加载状态不会变。看起来没生效，不一定是配置写错了，也可能是没 restart。
+后来我在 AGENTS.md 里补了一条，改配置前先用 `config.schema.lookup` 查字段和允许的值。
 
 ## 怎么验证修复
 
-```bash
-# 验证 memory_search 恢复
-memory_search "随便一个词"
+先用 `openclaw doctor --non-interactive` 查插件。这次输出 0 errors，50 个插件正常加载。
 
-# 看 provider 是否正确加载
-# 应该看到 provider: ollama / model: nomic-embed-text
-
-# 用 openclaw doctor 做全面检查
-openclaw doctor --non-interactive
-```
-
-这次 doctor 输出 0 errors，50 个插件加载正常。
-
----
-
-**结论**：配置项的"提示"和"正确答案"之间可能有偏差。排查时先确认系统实际识别的 ID 是什么，再动手改。
+还得找一条确实存过的笔记，挑其中一个少见的词，交给 `memory_search` 再搜一次。看返回的原文是不是那一段。随便输个词，结果为空，你也说不准是检索坏了，还是压根没写过。

@@ -1,7 +1,7 @@
 ---
-title: "第一个爬虫程序"
+title: "我写的第一个 Python 爬虫"
 pubDatetime: "2019-08-07T00:48:22+08:00"
-description: "2019年第一个 Python 爬虫实战，爬取小说网站"
+description: "一开始只想省掉复制小说章节的麻烦。后来网站一改版，脚本就找不到正文了。"
 slug: "di-yi-ge-pa-chong-cheng-xu"
 legacyPath: "/2019/08/07/di-yi-ge-pa-chong-cheng-xu/"
 tags: ["爬虫", "requests", "实战"]
@@ -11,9 +11,9 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-2019 年夏天，刚学 Python 不久，突发奇想：能不能让电脑帮我下小说？
+2019 年夏天，刚学了点 Python，我就想省下逐章复制小说的功夫。先试着把一章的正文取出来，再让程序沿着目录往下读。
 
-手动复制粘贴太累了。
+代码里的 `example.com` 是占位地址。要试解析部分，用自己保存的、允许使用的 HTML 就够了。先看目录里有没有 `a.chapter-link`，再看章节页面里有没有 `div.content`。
 
 ## 环境准备
 
@@ -115,9 +115,9 @@ if __name__ == '__main__':
     spider.save_novel('novel.txt')
 ```
 
-## 遇到的问题
+## 正文乱码
 
-### 问题1：乱码
+下面的两行任选其一，在读 `response.text` 之前设置。知道文件本来用的编码，就直接指定。
 
 ```python
 # 解决方案
@@ -126,43 +126,8 @@ response.encoding = response.apparent_encoding
 response.encoding = 'utf-8'
 ```
 
-### 问题2：反爬
+## 为什么会保存出一个空文件
 
-```python
-# 解决方案
-headers = {
-    'User-Agent': 'Mozilla/5.0 ...',
-    'Referer': 'https://example.com',
-    'Cookie': 'xxx'  # 登录后的 cookie
-}
+这里有两种不同的空结果。目录的类名变了，`find_all` 返回空列表，连章节标题都不会写进去。正文的类名变了，文件里倒是有标题和分隔线，下面却一行字都没有。
 
-# 加上延时
-time.sleep(1)
-```
-
-### 问题3：IP 被封
-
-```python
-# 解决方案
-# 1. 降低请求频率
-# 2. 使用代理
-proxies = {
-    'http': 'http://127.0.0.1:7890',
-    'https': 'http://127.0.0.1:7890'
-}
-response = requests.get(url, headers=headers, proxies=proxies)
-```
-
-## 感悟
-
-爬虫是个双刃剑。
-
-- 好用：批量获取数据
-- 用坏：可能违法
-
-我的原则：
-- 只爬公开数据
-- 别太频繁
-- 尊重 robots.txt
-
-后来这个网站改版了，爬虫就废 了。但学到的知识还在。
+后来网站改了版，这个脚本也就用不了了。再写一次，我会先拿一章保存好的样本检查标题和正文。样本过不了，就停下来查页面结构。遇到站点明确限制访问，也应该停下来。

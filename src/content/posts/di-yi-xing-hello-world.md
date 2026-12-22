@@ -1,7 +1,7 @@
 ---
 title: "第一行 Hello World"
 pubDatetime: "2019-03-15T00:32:18+08:00"
-description: "2019年第一次写下 Hello World，一个普通人的编程起点"
+description: "把一行 Python 存进文件，看看终端会打印什么。遇到语法错误，先查行号和全角标点。"
 slug: "di-yi-xing-hello-world"
 legacyPath: "/2019/03/15/di-yi-xing-hello-world/"
 tags: ["编程", "Hello World", "新手"]
@@ -11,13 +11,13 @@ recordedOn: "2026-03-18"
 retrospective: true
 ---
 
-这篇回顾的是我早期记 Python 笔记时用过的一个例子。想试一门新语言，先让它跑起来最实在。第一步很简单：把下面这行存成文件，再执行一次。
+我学 Python 时留的第一个例子只有一行。把它存成文件，用 Python 跑一次。
 
 ```python
 print("Hello World")
 ```
 
-终端打印出 Hello World，说明解释器找对了，文件也执行到了。
+终端里出现 `Hello World`，就说明 Python 找到了这个文件，跑到了这行代码。
 
 ## 之后可以试什么
 
