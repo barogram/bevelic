@@ -59,6 +59,10 @@ npm run preview
 
 `check` 检查 Astro 和类型错误。`build` 生成 `public/`，随后运行 [verify-build.mjs](../scripts/verify-build.mjs)，核对旧地址、站内链接、搜索索引、RSS 和站点地图。预览时从首页点进改过的页面，试一下手机宽度和深色主题。提交前检查差异，别把无关文件一起推上去。
 
+## 构建依赖
+
+`package.json` 中的 `overrides` 固定了 Astro 使用的 SVG 选择器和 YAML 语言服务依赖。更新 Astro、SVGO 或语言服务时，先试移除对应的临时锁定，重新执行 `npm ci`、`npm ls`、`npm audit`、类型检查和构建，并对比静态输出与品牌 SVG。当前是 `css-select` 7 配合它声明的 `domutils` 4。单独把 6.x 的 `domutils` 改为 4.x 会破坏默认适配器。
+
 ## 上线后看哪里
 
 博客的生产地址是 [bevelic.dev](https://bevelic.dev/)，由 Worker `bevelic` 提供服务。Pages 有独立的静态预览。两边都从仓库根目录运行 `npm run build`，读取 `public/`。如果控制台设置了 `NODE_VERSION`，核对它与 `.node-version` 是否一致。
