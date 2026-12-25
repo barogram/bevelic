@@ -7,8 +7,15 @@
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   function reflect() {
     const dark = (document.documentElement.dataset.theme || (system.matches ? 'dark' : 'light')) === 'dark';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+      meta.removeAttribute('media');
+      meta.content = dark ? '#101729' : '#F7F9FD';
+    });
     button?.setAttribute('aria-pressed', String(dark));
-    button?.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
+    if (button) {
+      button.title = dark ? '切换到浅色主题' : '切换到深色主题';
+      button.setAttribute('aria-label', button.title);
+    }
   }
   if (button) {
     button.hidden = false;

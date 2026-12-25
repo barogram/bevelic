@@ -11,7 +11,7 @@
 | [NeatMac](https://github.com/bevelic/NeatMac) | 检查 Mac 上的应用残留和开发缓存 |
 | [PhotoCleaner](https://github.com/bevelic/PhotoCleaner) | 把 iPhone 连拍的照片并排放大，挑出想留的一张 |
 | [Java Warden](https://github.com/bevelic/java-warden) | 让编程助手按 Java 项目的约定检查改动、跑测试 |
-| [CFDeck](https://github.com/barogram/CFDeck) | 在电脑或 Android 手机上管理 Cloudflare |
+| [CFDeck](https://github.com/barogram/CFDeck) | 在 iPhone、iPad 和 Mac 上管理 Cloudflare |
 | [Lyra](https://github.com/barogram/lyra) | 给本地曲库补歌词、改标签、找重复曲目 |
 | [MTeam-Genie](https://github.com/barogram/MTeam-Genie) | 用 Telegram 搜索 M-Team，管理 qBittorrent 任务 |
 

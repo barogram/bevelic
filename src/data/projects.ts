@@ -16,7 +16,7 @@ export const projects = [
   },
   {
     name: 'CFDeck', url: 'https://github.com/barogram/CFDeck',
-    purpose: 'Cloudflare 管理', description: '在电脑或 Android 手机上改 DNS 记录、查 Tunnel 状态，也能看最近哪次部署失败了。',
+    purpose: 'Cloudflare 管理', description: '在 iPhone、iPad 和 Mac 上管理 Cloudflare，修改 DNS、查看 Tunnel 和部署状态。',
     icon: 'M6 18a4.5 4.5 0 0 1-.7-8.95A7 7 0 0 1 19 10.3a4 4 0 0 1-1 7.7H6ZM8 14h8',
   },
   {

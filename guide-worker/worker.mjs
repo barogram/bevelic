@@ -35,9 +35,10 @@ function login(status = 200, error = '') {
   return reply(`<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>公司内部 · Java 开发规范</title>
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><meta name="theme-color" content="#F7F9FD">
 <link rel="stylesheet" href="/java/style.css"><script src="/java/theme.js"></script>
 </head><body><header><div class="frame header">
-<a class="brand" href="/java/">Java 开发规范</a>
+<a class="brand" href="/java/"><img src="/brand/logo.svg" width="34" height="34" alt="">Java 开发规范</a>
 <a class="blog-home" href="/" aria-label="返回博客首页" title="返回博客首页">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z"/></svg><span>博客首页</span></a>
 </div></header><main class="frame">
@@ -89,7 +90,7 @@ async function privateGuide(request, env, url) {
   }
   if (!await session(request, verify)) return html ? login() : reply(null, 401);
   // 两套手册使用相同的布局样式和界面交互。公司条目、搜索数据和工具仍从加密包读取。
-  if (path === base + 'style.css' || path === base + 'app.mjs') {
+  if (path === base + 'style.css' || path === base + 'app.mjs' || path === base + 'theme.js') {
     const asset = await env.ASSETS.fetch(new Request(origin + '/java/' + path.slice(base.length)));
     if (asset.ok) {
       return reply(request.method === 'HEAD' ? null : asset.body, 200, types[path.split('.').pop()]);

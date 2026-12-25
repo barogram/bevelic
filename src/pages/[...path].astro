@@ -46,6 +46,7 @@ const categories = legacy.listing.filter(s => s.startsWith('categories/') && s.s
 ---
 <Base title={title} noindex={['settings', 'tags', 'categories'].includes(kind)}>
 <header class="page-heading">
+  <p class="eyebrow">Bevelic / Journal</p>
   <h1>{title}</h1>
   {kind === 'archives' && !name && <p class="lede">标有「回顾」的文章按旧笔记或事件发生的时间归档。点开文章可以看到整理日期。</p>}
   {kind === 'topic' && !name && <p class="lede">选一个方向看全部文章，或往下读同一系列的几篇笔记。</p>}

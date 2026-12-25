@@ -24,7 +24,7 @@ npm run dev
 | 全站样式 | [site.css](../src/styles/site.css) |
 | 专题和系列名称 | [posts.ts](../src/lib/posts.ts) |
 
-品牌图源在 `static/brand/logo.svg`。更新时一并修改 `static/brand/favicon.svg`，再运行 `npm run icons` 生成 PNG。新插图放在 Astro 可以导入的资源目录，用图片组件提供替代文字。旧图保留原地址。
+新版视觉与验收方式见[品牌视觉规范](design/brand-refresh.md)。品牌单路径源在 `static/brand/symbol.svg`，页头图标在 `static/brand/logo.svg`。更新时一并修改 `static/brand/favicon.svg`，再运行 `npm run icons` 生成 PNG。新插图放在 Astro 可以导入的资源目录，用图片组件提供替代文字。旧图保留原地址。
 
 ## 写一篇文章
 

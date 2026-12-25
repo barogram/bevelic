@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#182c29"/>
-  <path fill="#f6edde" d="M15 28v-8l5-5h7l4 4h2l4-4h7l5 5v8l5 6v9L44 52H20L10 43v-9z"/>
-  <path fill="#182c29" d="M19 31h5v4h-5zm21 0h5v4h-5zM27 39h10l-2 4h-6z"/>
-  <path fill="#be835e" d="M26 47h5v5h-5zm7 0h5v5h-5z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254"><title>Bevelic</title><style>path{fill:#285af4}@media(prefers-color-scheme:dark){path{fill:#87b1ff}}</style><path d="M352 706V254L627 85V381C666 368 706 363 747 363C977 363 1123 524 1123 750C1123 1021 914 1173 618 1173C511 1173 426 1155 352 1124C225 1071 112 907 112 801C112 727 181 702 259 750L577 946Q603 962 629 946C729 884.46 745 784 815 784C859 784 851 838 895 838C941 838 989 769 989 700C989 627 932 636 877 594Q788 526 663 541A78 78 0 1 0 522 595Q456 658 419 747Z"/></svg>

@@ -3,40 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>VCC 虚拟信用卡业务入门</title>
+<title>VCC 虚拟信用卡业务入门 · 北纬海狸</title>
+<link rel="canonical" href="https://bevelic.dev/vcc/">
+<meta name="theme-color" content="#F7F9FD">
+<meta property="og:image" content="https://bevelic.dev/brand/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<script>
+  try {
+    const theme = localStorage.getItem('bevelic-theme') || localStorage.getItem('vcc_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = theme === 'dark' ? '#101729' : '#F7F9FD';
+  } catch {}
+</script>
 <style>
   :root {
-    --bg: #faf9f5;
+    --bg: #f7f9fd;
     --surface: #ffffff;
-    --surface-soft: #f3f1ea;
-    --border: #e5e2d9;
-    --border-strong: #d4d0c5;
-    --ink: #1f1f1d;
-    --ink-2: #4a4a45;
-    --ink-3: #787770;
-    --accent: #1d4ed8;
-    --accent-soft: #eff4ff;
+    --surface-soft: #edf2ff;
+    --border: #dce3ee;
+    --border-strong: #c8d4e7;
+    --ink: #101a35;
+    --ink-2: #55647e;
+    --ink-3: #66758f;
+    --accent: #285af4;
+    --accent-soft: #edf2ff;
     --teal: #0f766e;
     --teal-soft: #eefaf8;
     --amber: #a16207;
     --amber-soft: #fdf8eb;
     --rose: #be123c;
     --rose-soft: #fdf2f4;
-    --code-bg: #f1efe8;
+    --code-bg: #edf2ff;
     --sidebar-w: 248px;
     --font-size: 16px;
   }
   [data-theme="dark"] {
-    --bg: #16171a;
-    --surface: #1e2024;
-    --surface-soft: #262930;
-    --border: #2e323b;
-    --border-strong: #3d424e;
-    --ink: #e8e9ec;
-    --ink-2: #b9bcc6;
-    --ink-3: #8a8f9d;
-    --accent: #60a5fa;
-    --accent-soft: #1d2940;
+    --bg: #101729;
+    --surface: #161f35;
+    --surface-soft: #1d2b49;
+    --border: #2d3951;
+    --border-strong: #3d4e6b;
+    --ink: #eef3ff;
+    --ink-2: #adbbd3;
+    --ink-3: #94a5c3;
+    --accent: #87b1ff;
+    --accent-soft: #1d2b49;
     --teal: #2dd4bf;
     --teal-soft: #172d2c;
     --amber: #fbbf24;
@@ -432,6 +446,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="book-mark" style="display:flex;justify-content:space-between;align-items:flex-start;">
       <div>
+        <a href="/" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--ink-2);text-decoration:none"><img src="/brand/logo.svg" width="26" height="26" alt="">北纬海狸 · Bevelic</a>
         <div class="book-mark-title">VCC 业务入门</div>
         <div class="book-mark-sub">目录</div>
       </div>
@@ -523,7 +538,7 @@
             <path d="M590,268 C640,268 640,428 695,428" fill="none" stroke="#059669" stroke-width="2.2"/>
 
             <rect x="170" y="56" width="115" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-            <text x="227" y="83" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="700">1. 商业与生态</text>
+            <text x="227" y="83" text-anchor="middle" fill="#285af4" font-size="13.5" font-weight="700">1. 商业与生态</text>
             <path d="M170,78 H150 V34 H135 M150,78 V78 H135 M150,78 V122 H135" fill="none" stroke="#93c5fd" stroke-width="1.4"/>
             <rect x="12" y="18" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="38" text-anchor="middle" fill="#334155" font-size="11.5">6大角色与发卡模式</text>
             <rect x="12" y="62" width="123" height="32" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="73" y="82" text-anchor="middle" fill="#334155" font-size="11.5">8大跨境应用场景</text>
@@ -603,7 +618,7 @@
             </defs>
             <text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">1. 生态链路（发卡、资金控制与交易转发）</text>
             <rect x="20" y="42" width="110" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-            <text x="75" y="69" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">持卡人/消费者</text>
+            <text x="75" y="69" text-anchor="middle" font-size="13" font-weight="700" fill="#285af4">持卡人/消费者</text>
             <rect x="20" y="114" width="110" height="36" rx="8" fill="#fff" stroke="#94a3b8"/>
             <text x="75" y="137" text-anchor="middle" font-size="12" fill="#334155">资金账户</text>
             <line x1="75" y1="86" x2="75" y2="112" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
@@ -643,13 +658,13 @@
 
             <text x="16" y="192" font-size="13" font-weight="700" fill="#0f172a">2. 两种发卡模式与资金来源</text>
             <rect x="20" y="206" width="440" height="92" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-            <text x="36" y="227" font-size="12.5" font-weight="700" fill="#1d4ed8">银行直接发卡</text>
+            <text x="36" y="227" font-size="12.5" font-weight="700" fill="#285af4">银行直接发卡</text>
             <rect x="36" y="238" width="128" height="48" rx="6" fill="#fff" stroke="#93c5fd"/>
             <text x="100" y="258" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e3a8a">信用卡账户(共享额度)</text>
             <text x="100" y="275" text-anchor="middle" font-size="11" fill="#475569">或 银行结算账户充值</text>
             <line x1="164" y1="262" x2="198" y2="262" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrB)"/>
             <rect x="201" y="244" width="96" height="36" rx="6" fill="#eff6ff" stroke="#2563eb"/>
-            <text x="249" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d4ed8">预算账户 01/02</text>
+            <text x="249" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#285af4">预算账户 01/02</text>
             <line x1="297" y1="262" x2="328" y2="262" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrB)"/>
             <rect x="331" y="244" width="112" height="36" rx="6" fill="#fffbeb" stroke="#d97706"/>
             <text x="387" y="266" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b45309">VCC 01/02/03</text>
@@ -725,7 +740,7 @@
             <rect x="30" y="212" width="100" height="44" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="80" y="239" text-anchor="middle" font-size="12.5" fill="#334155">亚马逊</text>
 
             <rect x="215" y="18" width="440" height="78" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-            <text x="435" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">上游卡商（银行）</text>
+            <text x="435" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#285af4">上游卡商（银行）</text>
             <rect x="235" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="290" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 A</text>
             <rect x="380" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="435" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 B</text>
             <rect x="525" y="52" width="110" height="32" rx="6" fill="#fff" stroke="#93c5fd"/><text x="580" y="72" text-anchor="middle" font-size="12" fill="#1e3a8a">主账号 Xx</text>
@@ -758,11 +773,11 @@
             <line x1="144" y1="54" x2="212" y2="54" stroke="#334155" stroke-width="1.5" marker-end="url(#m1)"/>
             <text x="178" y="47" text-anchor="middle" font-size="11" fill="#334155">交易通知</text>
             <line x1="290" y1="84" x2="290" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
-            <text x="290" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="-26">交易通知</text>
+            <text x="290" y="114" text-anchor="middle" font-size="10.5" fill="#285af4" dx="-26">交易通知</text>
             <line x1="435" y1="84" x2="435" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
-            <text x="435" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="28">交易通知</text>
+            <text x="435" y="114" text-anchor="middle" font-size="10.5" fill="#285af4" dx="28">交易通知</text>
             <line x1="580" y1="84" x2="580" y2="133" stroke="#2563eb" stroke-width="1.5" marker-end="url(#m1)"/>
-            <text x="580" y="114" text-anchor="middle" font-size="10.5" fill="#1d4ed8" dx="36">主账号充值通知</text>
+            <text x="580" y="114" text-anchor="middle" font-size="10.5" fill="#285af4" dx="36">主账号充值通知</text>
 
             <line x1="315" y1="218" x2="315" y2="253" stroke="#0d9488" stroke-width="1.5" marker-end="url(#m1)"/>
             <text x="315" y="240" text-anchor="middle" font-size="11" fill="#0f766e" dx="-34">卡交易记账</text>
@@ -854,7 +869,7 @@
               </marker>
             </defs>
             <rect x="14" y="20" width="235" height="122" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
-            <text x="131" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">线上充值（自动入账）</text>
+            <text x="131" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#285af4">线上充值（自动入账）</text>
             <text x="26" y="64" font-size="11.5" fill="#334155">• 渠道：USDT 在线支付</text>
             <text x="26" y="84" font-size="11.5" fill="#334155">• 流程：支付平台 → Webhook → Nobe</text>
             <text x="26" y="106" font-size="11" fill="#64748b">其他资金源：跨境电商收款(自动/</text>
@@ -1012,7 +1027,7 @@
             <figure class="fig">
               <div class="svg-wrap"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="sq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
-                <rect x="20" y="10" width="110" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="75" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">用户</text>
+                <rect x="20" y="10" width="110" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="75" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">用户</text>
                 <rect x="230" y="10" width="130" height="32" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="295" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">交易平台(商户)</text>
                 <rect x="460" y="10" width="150" height="32" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="535" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">支付通道 / 卡商银行</text>
                 <rect x="720" y="10" width="130" height="32" rx="6" fill="#f5f3ff" stroke="#7c3aed"/><text x="785" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">NOBE 平台</text>
@@ -1025,7 +1040,7 @@
                 <line x1="295" y1="94" x2="532" y2="94" stroke="#334155" stroke-width="1.5" marker-end="url(#sq)"/><text x="413" y="88" text-anchor="middle" font-size="11">2. 商家确认后推送交易</text>
                 <line x1="535" y1="120" x2="782" y2="120" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#sq)"/><text x="658" y="114" text-anchor="middle" font-size="11" fill="#6d28d9">3. 交易问询（仅部分卡商支持）</text>
                 <line x1="785" y1="142" x2="538" y2="142" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#sq)"/><text x="658" y="136" text-anchor="middle" font-size="11" fill="#6d28d9">风控校验通过 → 同意</text>
-                <line x1="535" y1="170" x2="782" y2="170" stroke="#2563eb" stroke-width="1.6" marker-end="url(#sq)"/><text x="658" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">4. Pending 推送 → 冻结卡余额</text>
+                <line x1="535" y1="170" x2="782" y2="170" stroke="#2563eb" stroke-width="1.6" marker-end="url(#sq)"/><text x="658" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#285af4">4. Pending 推送 → 冻结卡余额</text>
                 <line x1="535" y1="202" x2="298" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#sq)"/><text x="413" y="196" text-anchor="middle" font-size="11">5. 交易确认（电商等场景）→ 商户同意扣款</text>
                 <line x1="535" y1="236" x2="782" y2="236" stroke="#059669" stroke-width="1.8" marker-end="url(#sq)"/><text x="658" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">6. Completed 推送 → 扣减卡余额</text>
                 <line x1="535" y1="268" x2="298" y2="268" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#sq)"/><text x="413" y="262" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">7. 扣款成功 · 交易完成</text>
@@ -1081,7 +1096,7 @@
             <figure class="fig">
               <div class="svg-wrap"><svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="s20" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
-                <rect x="8" y="46" width="884" height="62" rx="6" fill="#eff6ff" fill-opacity=".6" stroke="#bfdbfe" stroke-dasharray="4 2"/><text x="16" y="80" font-size="11.5" font-weight="700" fill="#1d4ed8">发卡</text>
+                <rect x="8" y="46" width="884" height="62" rx="6" fill="#eff6ff" fill-opacity=".6" stroke="#bfdbfe" stroke-dasharray="4 2"/><text x="16" y="80" font-size="11.5" font-weight="700" fill="#285af4">发卡</text>
                 <rect x="8" y="114" width="884" height="50" rx="6" fill="#f0fdfa" fill-opacity=".6" stroke="#99f6e4" stroke-dasharray="4 2"/><text x="16" y="143" font-size="11.5" font-weight="700" fill="#0f766e">充值</text>
                 <rect x="8" y="170" width="884" height="78" rx="6" fill="#fffbeb" fill-opacity=".6" stroke="#fde68a" stroke-dasharray="4 2"/><text x="16" y="213" font-size="11.5" font-weight="700" fill="#b45309">消费</text>
                 <rect x="8" y="254" width="884" height="58" rx="6" fill="#f5f3ff" fill-opacity=".6" stroke="#ddd6fe" stroke-dasharray="4 2"/><text x="16" y="287" font-size="11.5" font-weight="700" fill="#6d28d9">清算</text>
@@ -1143,7 +1158,7 @@
             <rect x="8" y="248" width="924" height="60" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
             <rect x="8" y="248" width="60" height="60" rx="8" fill="#7c3aed"/><text x="38" y="275" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">租户</text><text x="38" y="291" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">钱包</text>
 
-            <rect x="82" y="92" width="96" height="30" rx="5" fill="#1d4ed8"/><text x="130" y="111" text-anchor="middle" fill="#fff" font-size="11">已透支冻结卡</text>
+            <rect x="82" y="92" width="96" height="30" rx="5" fill="#285af4"/><text x="130" y="111" text-anchor="middle" fill="#fff" font-size="11">已透支冻结卡</text>
             <rect x="200" y="92" width="84" height="30" rx="5" fill="#fff" stroke="#2563eb"/><text x="242" y="111" text-anchor="middle" font-size="11">新卡交易</text>
             <polygon points="348,88 398,107 348,126 298,107" fill="#fef3c7" stroke="#d97706"/><text x="348" y="110" text-anchor="middle" font-size="10.5" fill="#92400e">扣款/收入?</text>
 
@@ -1157,7 +1172,7 @@
             <polygon points="348,192 402,211 348,230 294,211" fill="#fef3c7" stroke="#d97706"/><text x="348" y="214" text-anchor="middle" font-size="10">Nobe余额&lt;0?</text>
             <rect x="430" y="196" width="88" height="30" rx="5" fill="#fee2e2" stroke="#e11d48"/><text x="474" y="215" text-anchor="middle" font-size="11" fill="#9f1239" font-weight="700">卡片冻结</text>
 
-            <polygon points="695,126 756,148 695,170 634,148" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/><text x="695" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">已冻结15天?</text>
+            <polygon points="695,126 756,148 695,170 634,148" fill="#dbeafe" stroke="#285af4" stroke-width="1.5"/><text x="695" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">已冻结15天?</text>
             <rect x="785" y="133" width="110" height="30" rx="5" fill="#fff" stroke="#64748b"/><text x="840" y="152" text-anchor="middle" font-size="11">否 → 保持冻结</text>
             <rect x="785" y="92" width="110" height="30" rx="5" fill="#e11d48"/><text x="840" y="111" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">删除卡片</text>
 
@@ -1223,11 +1238,11 @@
           <div class="svg-wrap"><svg viewBox="0 0 940 365" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
             <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
             <rect x="14" y="12" width="185" height="66" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-            <text x="106" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">SQL 指标配置</text>
+            <text x="106" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">SQL 指标配置</text>
             <text x="106" y="54" text-anchor="middle" font-size="10.5" fill="#334155">统计数值通过 SQL 预处理</text>
 
             <rect x="215" y="12" width="320" height="66" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-            <text x="375" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">MCC / 交易场景 / 失败原因数据清洗</text>
+            <text x="375" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">MCC / 交易场景 / 失败原因数据清洗</text>
             <text x="375" y="54" text-anchor="middle" font-size="10.5" fill="#334155">匹配已知 MCC 与场景，区分已知与未知场景</text>
 
             <rect x="575" y="12" width="350" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
@@ -1301,7 +1316,7 @@
                 <defs><marker id="alg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
                 <!-- Register -->
                 <rect x="10" y="10" width="860" height="106" rx="8" fill="#eff6ff" fill-opacity=".45" stroke="#bfdbfe"/>
-                <text x="24" y="30" font-size="12" font-weight="700" fill="#1d4ed8">注册流程（邀请码控私域质量）</text>
+                <text x="24" y="30" font-size="12" font-weight="700" fill="#285af4">注册流程（邀请码控私域质量）</text>
                 <rect x="24" y="42" width="168" height="58" rx="6" fill="#fff" stroke="#93c5fd"/>
                 <text x="108" y="59" text-anchor="middle" font-size="10.5" fill="#1e3a8a">用户名 + 密码</text>
                 <text x="108" y="75" text-anchor="middle" font-size="10.5" fill="#1e3a8a">手机号 + 验证码</text>
@@ -1327,7 +1342,7 @@
                 <text x="300" y="186" text-anchor="middle" font-size="10" fill="#92400e">密码 OR</text>
                 <text x="300" y="199" text-anchor="middle" font-size="10" fill="#92400e">验证码验证</text>
                 <polygon points="494,158 558,189 494,220 430,189" fill="#dbeafe" stroke="#2563eb"/>
-                <text x="494" y="193" text-anchor="middle" font-size="10.5" fill="#1d4ed8" font-weight="600">MFA 验证</text>
+                <text x="494" y="193" text-anchor="middle" font-size="10.5" fill="#285af4" font-weight="600">MFA 验证</text>
                 <rect x="625" y="171" width="104" height="36" rx="6" fill="#059669"/><text x="677" y="193" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">登录成功</text>
                 <rect x="752" y="171" width="102" height="36" rx="6" fill="#fee2e2" stroke="#e11d48"/><text x="803" y="193" text-anchor="middle" fill="#9f1239" font-size="11.5" font-weight="600">不通过：失败</text>
                 <line x1="192" y1="189" x2="227" y2="189" stroke="#334155" stroke-width="1.3" marker-end="url(#alg)"/>
@@ -1343,7 +1358,7 @@
             <figure class="fig">
               <div class="svg-wrap"><svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
-                <rect x="60" y="8" width="120" height="30" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="120" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">用户</text>
+                <rect x="60" y="8" width="120" height="30" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="120" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">用户</text>
                 <rect x="370" y="8" width="120" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="430" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Nobe 平台</text>
                 <rect x="670" y="8" width="130" height="30" rx="6" fill="#fffbeb" stroke="#d97706"/><text x="735" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">KYC 认证渠道</text>
                 <line x1="120" y1="38" x2="120" y2="215" stroke="#cbd5e1" stroke-dasharray="4 3"/>
@@ -1364,7 +1379,7 @@
               <div class="svg-wrap"><svg viewBox="0 0 880 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
                 <rect x="12" y="28" width="136" height="54" rx="8" fill="#eff6ff" stroke="#2563eb"/>
-                <text x="80" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">选择新套餐提交</text>
+                <text x="80" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#285af4">选择新套餐提交</text>
                 <text x="80" y="69" text-anchor="middle" font-size="10" fill="#475569">默认0→个人/专业/旗舰</text>
                 <polygon points="245,22 315,55 245,88 175,55" fill="#fef3c7" stroke="#d97706"/>
                 <text x="245" y="52" text-anchor="middle" font-size="10.5" fill="#92400e">新等级 &gt;</text>
@@ -1391,7 +1406,7 @@
             <figure class="fig">
               <div class="svg-wrap"><svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#334155"/></marker></defs>
-                <rect x="10" y="10" width="270" height="135" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="145" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">租户运营</text>
+                <rect x="10" y="10" width="270" height="135" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="145" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">租户运营</text>
                 <rect x="295" y="10" width="290" height="135" rx="8" fill="#fffbeb" stroke="#fcd34d"/><text x="440" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">站外投放</text>
                 <rect x="600" y="10" width="270" height="135" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/><text x="735" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">C 端用户</text>
                 <rect x="26" y="42" width="110" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="81" y="62" text-anchor="middle" font-size="11">新增优惠券模板</text>
@@ -1446,7 +1461,7 @@
             <rect x="12" y="12" width="420" height="210" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
             <text x="222" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">1. 多租户资源隔离</text>
             <rect x="26" y="46" width="392" height="78" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-            <text x="40" y="65" font-size="11.5" font-weight="700" fill="#1d4ed8">租户 A（独立入口域名与 UI 定制）</text>
+            <text x="40" y="65" font-size="11.5" font-weight="700" fill="#285af4">租户 A（独立入口域名与 UI 定制）</text>
             <text x="40" y="86" font-size="10.5" fill="#334155">隔离资源：用户 ｜ 卡段 ｜ 会员套餐 ｜ 收款账号 ｜ 风控模型</text>
             <text x="40" y="106" font-size="10.5" fill="#334155">独立配置：KYC 流程模板 ｜ 验证码模板 ｜ 功能配置</text>
 
@@ -1462,7 +1477,7 @@
             <text x="510" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">虚拟用户</text>
             <text x="510" y="96" text-anchor="middle" font-size="9.5" fill="#92400e">服务账号/API</text>
             <rect x="468" y="136" width="84" height="68" rx="7" fill="#eff6ff" stroke="#2563eb"/>
-            <text x="510" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">真实用户</text>
+            <text x="510" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#285af4">真实用户</text>
             <text x="510" y="182" text-anchor="middle" font-size="9.5" fill="#1e40af">会员/租户/运营</text>
             <line x1="510" y1="112" x2="510" y2="133" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#ap)"/>
             <text x="526" y="126" font-size="9" fill="#64748b">归属</text>
@@ -1518,7 +1533,7 @@
             <figure class="fig">
               <div class="svg-wrap"><svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <rect x="12" y="10" width="876" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-                <text x="26" y="40" font-size="12.5" font-weight="700" fill="#1d4ed8">应用层</text>
+                <text x="26" y="40" font-size="12.5" font-weight="700" fill="#285af4">应用层</text>
                 <g font-size="11.5" fill="#1e3a8a" text-anchor="middle">
                   <rect x="92" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="144" y="40">电商缴费</text>
                   <rect x="206" y="20" width="104" height="32" rx="5" fill="#fff" stroke="#bfdbfe"/><text x="258" y="40">广告投放</text>
@@ -1556,7 +1571,7 @@
               <div class="svg-wrap"><svg viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
                 <defs><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
                 <rect x="14" y="14" width="185" height="252" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-                <text x="106" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">客户端与机构 API</text>
+                <text x="106" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#285af4">客户端与机构 API</text>
                 <text x="26" y="58" font-size="11" font-weight="700" fill="#1e3a8a">消费者端：</text>
                 <text x="26" y="76" font-size="10.5" fill="#334155">账户管理 / 充值转账</text>
                 <text x="26" y="92" font-size="10.5" fill="#334155">卡片新建 / 卡片管理</text>
@@ -1616,7 +1631,7 @@
                 <defs><marker id="asdk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
                 <!-- Left 6 horizontal layers -->
                 <rect x="12" y="10" width="730" height="54" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
-                <text x="24" y="29" font-size="11.5" font-weight="700" fill="#1d4ed8">VCC 交易</text>
+                <text x="24" y="29" font-size="11.5" font-weight="700" fill="#285af4">VCC 交易</text>
                 <text x="24" y="49" font-size="10.5" fill="#334155">卡商 WebHook 适配（Pending / Completed / Decline / Reversed / Expired）｜ WebHook 异常处理 ｜ 支付 ｜ 退款</text>
 
                 <rect x="12" y="72" width="730" height="56" rx="7" fill="#f0fdfa" stroke="#5eead4"/>
@@ -1646,7 +1661,7 @@
                 <text x="790" y="132" text-anchor="middle" font-size="10" fill="#9f1239">卡与用户</text>
 
                 <rect x="836" y="10" width="72" height="238" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
-                <text x="872" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">多租户</text>
+                <text x="872" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#285af4">多租户</text>
                 <text x="872" y="138" text-anchor="middle" font-size="10" fill="#1e40af">贯穿交易</text>
                 <text x="872" y="154" text-anchor="middle" font-size="10" fill="#1e40af">用户收款</text>
               </svg></div>
@@ -1660,7 +1675,7 @@
                 <defs><marker id="adep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#475569"/></marker></defs>
                 <!-- Top UI/API + Yunxiao -->
                 <rect x="12" y="10" width="530" height="32" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
-                <text x="24" y="30" font-size="11.5" font-weight="700" fill="#1d4ed8">UI 端</text>
+                <text x="24" y="30" font-size="11.5" font-weight="700" fill="#285af4">UI 端</text>
                 <text x="295" y="30" text-anchor="middle" font-size="11" fill="#1e3a8a">运营端 UI  ｜  租户端 UI  ｜  用户端 UI</text>
                 <rect x="12" y="48" width="530" height="32" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
                 <text x="24" y="68" font-size="11.5" font-weight="700" fill="#0f766e">API 层</text>
@@ -1678,14 +1693,14 @@
                 <rect x="12" y="136" width="530" height="118" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
                 <text x="24" y="156" font-size="11.5" font-weight="700" fill="#0f172a">阿里云国内站（VPC）</text>
                 <rect x="24" y="165" width="350" height="32" rx="5" fill="#fff" stroke="#64748b"/><text x="199" y="185" text-anchor="middle" font-size="11">K8s 集群（SVC）</text>
-                <rect x="386" y="165" width="144" height="32" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="458" y="185" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">MES 网关</text>
+                <rect x="386" y="165" width="144" height="32" rx="5" fill="#dbeafe" stroke="#2563eb"/><text x="458" y="185" text-anchor="middle" font-size="11" font-weight="600" fill="#285af4">MES 网关</text>
                 <rect x="24" y="206" width="350" height="32" rx="5" fill="#fff" stroke="#64748b"/><text x="199" y="226" text-anchor="middle" font-size="11">ECS ｜ ECS ｜ VSW</text>
                 <rect x="386" y="206" width="144" height="32" rx="5" fill="#ecfdf5" stroke="#059669"/><text x="458" y="226" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">Nginx</text>
 
                 <!-- Right Inbound Traffic -->
                 <rect x="572" y="165" width="104" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="624" y="185" text-anchor="middle" font-size="10.5">国际站 ALB</text>
                 <rect x="698" y="165" width="84" height="32" rx="5" fill="#fff" stroke="#2563eb"/><text x="740" y="185" text-anchor="middle" font-size="10.5">DNS 解析</text>
-                <rect x="804" y="165" width="102" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="855" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">用户访问</text>
+                <rect x="804" y="165" width="102" height="32" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="855" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#285af4">用户访问</text>
 
                 <rect x="572" y="206" width="104" height="32" rx="5" fill="#fff" stroke="#059669"/><text x="624" y="226" text-anchor="middle" font-size="10.5">SNAT / DNAT</text>
                 <rect x="698" y="206" width="84" height="32" rx="5" fill="#fff" stroke="#059669"/><text x="740" y="226" text-anchor="middle" font-size="10.5">DNS 解析</text>
@@ -1747,7 +1762,7 @@
           <div class="svg-wrap"><svg viewBox="0 0 900 175" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
             <defs><marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#0f766e"/></marker></defs>
             <rect x="12" y="14" width="280" height="146" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
-            <text x="152" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">1. 接入前配置（登录租户端）</text>
+            <text x="152" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#285af4">1. 接入前配置（登录租户端）</text>
             <text x="26" y="62" font-size="11.5" fill="#1e3a8a">1. 配置<tspan font-weight="700">开发者公钥</tspan>（供平台验签）</text>
             <text x="26" y="86" font-size="11.5" fill="#1e3a8a">2. 获取<tspan font-weight="700">平台公钥</tspan>（供开发者验签）</text>
             <text x="26" y="110" font-size="11.5" fill="#1e3a8a">3. 配置 <tspan font-weight="700">Webhook</tspan> 交易通知地址</text>
@@ -1758,9 +1773,9 @@
 
             <rect x="338" y="54" width="128" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="402" y="76" text-anchor="middle" font-size="11" font-weight="600">开发者：构建请求</text>
             <rect x="492" y="54" width="142" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="563" y="76" text-anchor="middle" font-size="11" font-weight="600">开发者私钥签名</text>
-            <rect x="670" y="54" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">平台：开发者公钥验签</text>
+            <rect x="670" y="54" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#285af4">平台：开发者公钥验签</text>
 
-            <rect x="670" y="110" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">平台：平台私钥签名响应</text>
+            <rect x="670" y="110" width="198" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="769" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#285af4">平台：平台私钥签名响应</text>
             <rect x="492" y="110" width="142" height="36" rx="6" fill="#fff" stroke="#0d9488"/><text x="563" y="132" text-anchor="middle" font-size="11" font-weight="600">开发者：平台公钥验签</text>
             <rect x="338" y="110" width="128" height="36" rx="6" fill="#d1fae5" stroke="#059669"/><text x="402" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">调用结束</text>
 
@@ -1999,17 +2014,19 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = theme === 'dark' ? '#101729' : '#F7F9FD';
     const label = theme === 'dark' ? '浅色' : '深色';
     document.getElementById('themeBtn').textContent = label;
     const mobBtn = document.getElementById('mobileThemeBtn');
     if (mobBtn) mobBtn.textContent = label;
-    try { localStorage.setItem('vcc_theme', theme); } catch(e) {}
+    try { localStorage.setItem('vcc_theme', theme); localStorage.setItem('bevelic-theme', theme); } catch(e) {}
   }
   function toggleTheme() {
     const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(cur);
   }
-  applyTheme(localStorage.getItem('vcc_theme') || 'light');
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 
   // Glossary filter
   function filterGlossary() {

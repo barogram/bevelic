@@ -1,5 +1,4 @@
 ---
-import { brand } from '../lib/site';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import { posts, feedDate } from '../lib/posts';
@@ -12,15 +11,21 @@ const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
 ---
 <Base>
 <section class="hero">
-  <h1>{brand.title}</h1>
-  <p class="hero-motto">我是 Barogram，做 Java 后端。<br/>写过金融机构的对账程序，也给自己的音乐库写了个补歌词的工具。</p>
+  <div class="hero-copy">
+    <p class="eyebrow">Notes from Barogram</p>
+    <h1>写代码，<br/>也把经过写下来<span class="full-stop">。</span></h1>
+    <p class="hero-motto">我是 Barogram，做 Java 后端。写过金融机构的对账程序，也给自己的音乐库写了个补歌词的工具。</p>
+    <div class="hero-links"><a class="action" href="/blog/">读开发手记 <span aria-hidden="true">↗</span></a><a class="text-action" href="#projects">看看我写的工具 <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-footnote"><span class="small-line"></span><span>代码 · 工具 · 实践记录</span></div>
+  </div>
+  <figure class="hero-art"><img src="/brand/journal-landscape.svg" width="660" height="660" alt="新海狸标志映在蓝色湖岸与远山之间" fetchpriority="high"/><figcaption>北纬海狸 <span>Bevelic</span></figcaption></figure>
 </section>
 <section class="home-section featured-notes">
-  <div class="section-title"><h2>开发手记</h2><a href="/topic/">按专题读 →</a></div>
+  <div class="section-title"><h2><span class="section-index">01 / NOTES</span>开发手记</h2><a href="/topic/">按专题读 →</a></div>
   <PostList entries={featured}/>
 </section>
 <section class="home-section" id="projects">
-  <div class="section-title"><h2>我写的工具</h2><a href="/about/">关于我 →</a></div>
+  <div class="section-title"><h2><span class="section-index">02 / BUILT</span>我写的工具</h2><a href="/about/">关于我 →</a></div>
   <div class="project-grid">
     {projects.map(p => <a class="project" href={p.url}>
       <svg class="project-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d={p.icon}/></svg>
@@ -31,7 +36,7 @@ const featured = features.map(slug => all.find(p => p.data.slug === slug)!);
   </div>
 </section>
 <section class="home-section">
-  <div class="section-title"><h2>最近写的文章</h2><a href="/blog/">全部 {all.length} 篇 →</a></div>
+  <div class="section-title"><h2><span class="section-index">03 / LATEST</span>最近写的文章</h2><a href="/blog/">全部 {all.length} 篇 →</a></div>
   <PostList entries={recent} descriptions={false} showPublicationDate/>
 </section>
 </Base>

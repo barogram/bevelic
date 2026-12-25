@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const all=s=>[...document.querySelectorAll(s)];
 const base=document.body.dataset.base, input=$('#q'), results=$('#results');
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-$('#theme').onclick=()=>store.set('java-theme',document.documentElement.classList.toggle('dark')?'dark':'light');
+$('#theme').onclick=()=>{const theme=document.documentElement.classList.toggle('dark')?'dark':'light';store.set('java-theme',theme);store.set('bevelic-theme',theme);const meta=$('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#101729':'#F7F9FD'};
 const protectedPage=!!$('#signout');
 if(protectedPage){
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
